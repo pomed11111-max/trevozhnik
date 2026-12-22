@@ -1,2002 +1,2549 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>СФЕРА.IO</title>
+<title>КЛУБНЫЙ СТОЛ — Статистика домашних покерных игр</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: {
+          sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          display: ['Manrope', 'Inter', 'system-ui', 'sans-serif']
+        }
+      }
+    }
+  };
+</script>
 <style>
   :root {
-    --font-main: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    --bg: #0b0f0e;
+    --bg-elev: #111815;
+    --card: rgba(19, 26, 23, 0.88);
+    --card-solid: #131a17;
+    --border: rgba(255, 255, 255, 0.08);
+    --border-strong: rgba(16, 185, 129, 0.35);
+    --text: #f3f6f4;
+    --text-muted: #93a39b;
+    --emerald: #10b981;
+    --emerald-soft: rgba(16, 185, 129, 0.14);
+    --gold: #f59e0b;
+    --gold-soft: rgba(245, 158, 11, 0.16);
+    --ruby: #ef4444;
+    --ruby-soft: rgba(239, 68, 68, 0.14);
+    --shadow: 0 18px 42px rgba(0, 0, 0, 0.45);
+  }
+
+  [data-theme="light"] {
+    --bg: #f3f6f4;
+    --bg-elev: #e7eeea;
+    --card: rgba(255, 255, 255, 0.94);
+    --card-solid: #ffffff;
+    --border: rgba(15, 23, 20, 0.10);
+    --border-strong: rgba(16, 185, 129, 0.45);
+    --text: #101815;
+    --text-muted: #566860;
+    --emerald: #059669;
+    --emerald-soft: rgba(5, 150, 105, 0.11);
+    --gold: #d97706;
+    --gold-soft: rgba(217, 119, 6, 0.12);
+    --ruby: #dc2626;
+    --ruby-soft: rgba(220, 38, 38, 0.10);
+    --shadow: 0 14px 32px rgba(16, 24, 21, 0.08);
   }
 
   * {
     box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-    user-select: none;
-    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
   }
 
   html, body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body {
+    background-image:
+      radial-gradient(circle at 12% 10%, rgba(16, 185, 129, 0.12), transparent 36%),
+      radial-gradient(circle at 88% 12%, rgba(245, 158, 11, 0.09), transparent 32%),
+      radial-gradient(circle at 50% 95%, rgba(16, 185, 129, 0.07), transparent 42%);
+    background-attachment: fixed;
+  }
+
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .glass-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: var(--shadow);
+  }
+
+  .sub-card {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+  }
+
+  .suit-bg {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='%2310b981' fill-opacity='0.05'%3E%3Ctext x='18' y='36' font-size='26'%3E%E2%99%A0%3C/text%3E%3Ctext x='78' y='36' font-size='24'%3E%E2%99%A3%3C/text%3E%3C/g%3E%3Cg fill='%23ef4444' fill-opacity='0.04'%3E%3Ctext x='78' y='96' font-size='24'%3E%E2%99%A5%3C/text%3E%3Ctext x='18' y='96' font-size='24'%3E%E2%99%A6%3C/text%3E%3C/g%3E%3C/svg%3E");
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    color: #ffffff;
+    border: none;
+    border-radius: 12px;
+    font-weight: 700;
+    transition: transform 0.14s ease, filter 0.14s ease, box-shadow 0.14s ease;
+    box-shadow: 0 8px 22px rgba(16, 185, 129, 0.28);
+  }
+  .btn-primary:hover { filter: brightness(1.08); transform: translateY(-1px); }
+  .btn-primary:active { transform: translateY(0); }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    font-weight: 600;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+  .btn-ghost:hover {
+    background: rgba(128, 128, 128, 0.10);
+    border-color: var(--border-strong);
+  }
+
+  .input-field {
     width: 100%;
-    height: 100%;
-    overflow: hidden;
-    font-family: var(--font-main);
-    background: #F2FBFF;
-    color: #222;
-    touch-action: none;
+    background: var(--bg-elev);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 11px 14px;
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .input-field:focus {
+    border-color: var(--emerald);
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
   }
 
-  body.dark {
-    background: #111111;
-    color: #f0f0f0;
+  .nav-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-muted);
+    transition: all 0.15s ease;
+    cursor: pointer;
+    border: 1px solid transparent;
+  }
+  .nav-tab:hover {
+    color: var(--text);
+    background: rgba(128, 128, 128, 0.08);
+  }
+  .nav-tab.active {
+    color: var(--emerald);
+    background: var(--emerald-soft);
+    border-color: rgba(16, 185, 129, 0.25);
   }
 
-  #gameCanvas {
-    display: block;
+  .mobile-nav {
+    background: var(--card-solid);
+    border-top: 1px solid var(--border);
+    box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.25);
+  }
+
+  .podium-1 {
+    background: linear-gradient(180deg, rgba(245, 158, 11, 0.22) 0%, var(--card-solid) 65%);
+    border-color: rgba(245, 158, 11, 0.50);
+  }
+  .podium-2 {
+    background: linear-gradient(180deg, rgba(148, 163, 184, 0.20) 0%, var(--card-solid) 65%);
+    border-color: rgba(148, 163, 184, 0.42);
+  }
+  .podium-3 {
+    background: linear-gradient(180deg, rgba(180, 83, 9, 0.22) 0%, var(--card-solid) 65%);
+    border-color: rgba(180, 83, 9, 0.42);
+  }
+
+  .seg-btn {
+    padding: 9px 12px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-muted);
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  .seg-btn.active {
+    color: #fff;
+    background: var(--emerald);
+    border-color: var(--emerald);
+  }
+
+  .place-pill {
+    min-width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    font-weight: 800;
+    border: 1px solid var(--border);
+    background: var(--bg-elev);
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  .place-pill.active {
+    background: var(--emerald);
+    color: #fff;
+    border-color: var(--emerald);
+    transform: translateY(-1px);
+  }
+  .place-pill.active-gold {
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    color: #111;
+    border-color: #fbbf24;
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  table.club-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 780px;
+  }
+  table.club-table th {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    font-weight: 700;
+    padding: 12px 10px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    user-select: none;
+    white-space: nowrap;
+  }
+  table.club-table th:hover { color: var(--emerald); }
+  table.club-table td {
+    padding: 12px 10px;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+    vertical-align: middle;
+  }
+  table.club-table tr:last-child td { border-bottom: none; }
+  table.club-table tbody tr:hover {
+    background: rgba(16, 185, 129, 0.05);
+  }
+
+  .toast-container {
+    position: fixed;
+    top: 18px;
+    right: 18px;
+    z-index: 120;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    pointer-events: none;
+  }
+  .toast {
+    pointer-events: auto;
+    background: var(--card-solid);
+    color: var(--text);
+    border: 1px solid var(--border-strong);
+    border-radius: 14px;
+    padding: 12px 16px;
+    box-shadow: 0 14px 36px rgba(0,0,0,0.45);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    animation: slideIn 0.22s ease;
+    max-width: 340px;
+  }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(20px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  #confettiCanvas {
+    position: fixed;
+    inset: 0;
     width: 100vw;
     height: 100vh;
-  }
-
-  /* Overlay backdrop (transparent so live arena shines behind) */
-  .overlay {
-    position: fixed;
-    inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 40;
-    padding: 16px;
-    background: rgba(0, 0, 0, 0.22);
-    backdrop-filter: blur(2px);
-    transition: opacity 0.18s ease;
-  }
-
-  .overlay.hidden {
-    display: none;
-  }
-
-  .menu-card {
-    width: 100%;
-    max-width: 380px;
-    background: rgba(255, 255, 255, 0.94);
-    border-radius: 16px;
-    padding: 24px 26px 20px;
-    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(0, 0, 0, 0.06);
-    text-align: center;
-  }
-
-  body.dark .menu-card {
-    background: rgba(24, 24, 28, 0.94);
-    color: #f1f5f9;
-    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.1);
-  }
-
-  .brand {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    margin-bottom: 16px;
-  }
-
-  .brand-dots {
-    display: inline-flex;
-    align-items: center;
-  }
-  .brand-dots span {
-    display: inline-block;
-    border-radius: 50%;
-    margin-right: -4px;
-    border: 2px solid rgba(0,0,0,0.12);
-  }
-  .brand-dots .d1 { width: 16px; height: 16px; background: #FF3366; }
-  .brand-dots .d2 { width: 22px; height: 22px; background: #33CC33; }
-  .brand-dots .d3 { width: 14px; height: 14px; background: #3399FF; }
-
-  .brand h1 {
-    font-size: 32px;
-    font-weight: 900;
-    letter-spacing: 1px;
-    color: #1f2937;
-  }
-  body.dark .brand h1 {
-    color: #f8fafc;
-  }
-
-  .nick-input {
-    width: 100%;
-    padding: 11px 14px;
-    font-size: 16px;
-    font-weight: 600;
-    font-family: inherit;
-    border-radius: 8px;
-    border: 1.5px solid #cbd5e1;
-    background: #fff;
-    color: #111;
-    outline: none;
-    margin-bottom: 12px;
-    transition: border-color 0.15s;
-  }
-  .nick-input:focus {
-    border-color: #2ecc71;
-  }
-  body.dark .nick-input {
-    background: #141418;
-    border-color: #3f3f46;
-    color: #f8fafc;
-  }
-
-  .mode-group {
-    display: flex;
-    gap: 6px;
-    margin-bottom: 14px;
-  }
-  .mode-btn {
-    flex: 1;
-    padding: 8px 6px;
-    font-size: 13px;
-    font-weight: 700;
-    font-family: inherit;
-    border-radius: 8px;
-    border: 1.5px solid #cbd5e1;
-    background: #f1f5f9;
-    color: #334155;
-    cursor: pointer;
-    transition: all 0.14s;
-  }
-  .mode-btn:hover {
-    background: #e2e8f0;
-  }
-  .mode-btn.active {
-    background: #1e293b;
-    border-color: #1e293b;
-    color: #fff;
-  }
-  body.dark .mode-btn {
-    background: #27272a;
-    border-color: #3f3f46;
-    color: #d4d4d8;
-  }
-  body.dark .mode-btn.active {
-    background: #f8fafc;
-    border-color: #f8fafc;
-    color: #111;
-  }
-
-  .action-row {
-    display: flex;
-    gap: 8px;
-    margin-bottom: 14px;
-  }
-
-  .btn {
-    border: none;
-    border-radius: 8px;
-    font-family: inherit;
-    font-weight: 800;
-    font-size: 15px;
-    padding: 11px 16px;
-    cursor: pointer;
-    transition: transform 0.1s, filter 0.15s;
-  }
-  .btn:active { transform: scale(0.97); }
-  .btn:hover { filter: brightness(1.06); }
-
-  .btn-play {
-    flex: 1.45;
-    background: #54C800;
-    color: #fff;
-    box-shadow: 0 3px 0 #3f9600;
-  }
-  .btn-spectate {
-    flex: 1;
-    background: #3B82F6;
-    color: #fff;
-    box-shadow: 0 3px 0 #2563eb;
-  }
-  .btn-gray {
-    background: #64748b;
-    color: #fff;
-    box-shadow: 0 3px 0 #475569;
-  }
-
-  .settings-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 7px 10px;
-    text-align: left;
-    padding: 10px 12px;
-    border-radius: 10px;
-    background: rgba(0, 0, 0, 0.04);
-    margin-bottom: 12px;
-    font-size: 13px;
-    font-weight: 600;
-  }
-  body.dark .settings-grid {
-    background: rgba(255, 255, 255, 0.05);
-  }
-  .settings-grid label {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    cursor: pointer;
-    color: #334155;
-  }
-  body.dark .settings-grid label {
-    color: #e2e8f0;
-  }
-  .settings-grid input[type="checkbox"] {
-    width: 15px;
-    height: 15px;
-    accent-color: #54C800;
-    cursor: pointer;
-  }
-
-  .controls-hint {
-    font-size: 12px;
-    color: #64748b;
-    font-weight: 600;
-  }
-  body.dark .controls-hint {
-    color: #94a3b8;
-  }
-
-  /* In-game HUD */
-  #hud {
-    position: fixed;
-    inset: 0;
     pointer-events: none;
-    z-index: 20;
-  }
-  #hud.hidden {
-    display: none;
-  }
-
-  .hud-topleft {
-    position: absolute;
-    top: 10px;
-    left: 10px;
-    display: flex;
-    gap: 6px;
-    pointer-events: auto;
-  }
-  .mini-btn {
-    width: 34px;
-    height: 34px;
-    border-radius: 8px;
-    border: none;
-    background: rgba(0, 0, 0, 0.45);
-    color: #fff;
-    font-size: 14px;
-    font-weight: 800;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    backdrop-filter: blur(4px);
-    transition: background 0.14s;
-  }
-  .mini-btn:hover { background: rgba(0, 0, 0, 0.68); }
-
-  /* Leaderboard */
-  .leaderboard {
-    position: absolute;
-    top: 10px;
-    right: 10px;
-    width: 210px;
-    background: rgba(0, 0, 0, 0.42);
-    color: #fff;
-    border-radius: 8px;
-    padding: 8px 12px 10px;
-    backdrop-filter: blur(3px);
-  }
-  .leaderboard h3 {
-    text-align: center;
-    font-size: 16px;
-    font-weight: 800;
-    margin-bottom: 5px;
-    letter-spacing: 0.4px;
-  }
-  .lb-list {
-    list-style: none;
-    font-size: 13px;
-    font-weight: 600;
-    line-height: 1.42;
-  }
-  .lb-list li {
-    display: flex;
-    justify-content: space-between;
-    gap: 6px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .lb-list li .lb-name {
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .lb-list li.me {
-    color: #FFD700;
-    font-weight: 800;
-  }
-
-  #teamPieCanvas {
-    display: block;
-    margin: 8px auto 0;
-    width: 90px;
-    height: 90px;
-  }
-  #teamPieCanvas.hidden { display: none; }
-
-  /* Bottom-left stats pill */
-  .stats-pill {
-    position: absolute;
-    bottom: 12px;
-    left: 12px;
-    background: rgba(0, 0, 0, 0.45);
-    color: #fff;
-    border-radius: 8px;
-    padding: 7px 12px;
-    font-size: 14px;
-    font-weight: 700;
-    line-height: 1.38;
-    backdrop-filter: blur(3px);
-  }
-  .stats-pill span {
-    color: #cbd5e1;
-    font-weight: 600;
-    margin-right: 4px;
-  }
-
-  /* Minimap */
-  .minimap-box {
-    position: absolute;
-    bottom: 12px;
-    right: 12px;
-    width: 130px;
-    height: 130px;
-    background: rgba(0, 0, 0, 0.42);
-    border: 1.5px solid rgba(255, 255, 255, 0.25);
-    border-radius: 8px;
-    overflow: hidden;
-    backdrop-filter: blur(3px);
-  }
-  #minimapCanvas {
-    display: block;
-    width: 130px;
-    height: 130px;
-  }
-
-  /* Pause / Spectate badge */
-  .status-banner {
-    position: absolute;
-    top: 14px;
-    left: 50%;
-    transform: translateX(-50%);
-    background: rgba(0, 0, 0, 0.58);
-    color: #fff;
-    padding: 6px 14px;
-    border-radius: 99px;
-    font-size: 13px;
-    font-weight: 700;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    pointer-events: auto;
-  }
-  .status-banner.hidden { display: none; }
-
-  /* Death modal stats */
-  .death-title {
-    font-size: 26px;
-    font-weight: 900;
-    margin-bottom: 12px;
-    color: #e11d48;
-  }
-  .death-stats {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-    margin-bottom: 16px;
-    text-align: center;
-  }
-  .death-stat {
-    background: rgba(0, 0, 0, 0.05);
-    border-radius: 10px;
-    padding: 10px 8px;
-  }
-  body.dark .death-stat {
-    background: rgba(255, 255, 255, 0.06);
-  }
-  .death-stat small {
-    display: block;
-    font-size: 11px;
-    color: #64748b;
-    font-weight: 700;
-    text-transform: uppercase;
-    margin-bottom: 2px;
-  }
-  body.dark .death-stat small {
-    color: #94a3b8;
-  }
-  .death-stat strong {
-    font-size: 20px;
-    font-weight: 900;
-  }
-
-  /* Touch Controls */
-  .touch-controls {
-    position: fixed;
-    bottom: 160px;
-    right: 14px;
-    display: none;
-    flex-direction: column;
-    gap: 12px;
-    z-index: 25;
-    pointer-events: auto;
-  }
-  .touch-btn {
-    width: 68px;
-    height: 68px;
-    border-radius: 50%;
-    border: 2px solid rgba(255, 255, 255, 0.45);
-    background: rgba(0, 0, 0, 0.42);
-    color: #fff;
-    font-weight: 800;
-    font-size: 11px;
-    backdrop-filter: blur(4px);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-  }
-  .touch-btn:active {
-    background: rgba(84, 200, 0, 0.72);
-    transform: scale(0.94);
-  }
-  @media (pointer: coarse) {
-    .touch-controls.active {
-      display: flex;
-    }
-  }
-  @media (max-width: 640px) {
-    .leaderboard { width: 156px; padding: 6px 8px; }
-    .leaderboard h3 { font-size: 13px; }
-    .lb-list { font-size: 11px; }
-    .minimap-box { width: 100px; height: 100px; }
-    #minimapCanvas { width: 100px; height: 100px; }
-    .stats-pill { font-size: 12px; padding: 5px 9px; }
+    z-index: 110;
   }
 </style>
 </head>
-<body>
+<body class="suit-bg">
 
-<canvas id="gameCanvas"></canvas>
+<!-- Canvas for celebration confetti -->
+<canvas id="confettiCanvas"></canvas>
 
-<!-- In-game HUD -->
-<div id="hud" class="hidden">
-  <div class="hud-topleft">
-    <button class="mini-btn" id="btnHudMenu" title="Меню (Esc)">☰</button>
-    <button class="mini-btn" id="btnHudPause" title="Пауза (P)">⏸</button>
-    <button class="mini-btn" id="btnHudSound" title="Звук">🔊</button>
-  </div>
+<!-- Toast Notifications -->
+<div id="toastContainer" class="toast-container"></div>
 
-  <div class="status-banner hidden" id="statusBanner">
-    <span id="statusText">Наблюдение</span>
-    <button class="btn btn-gray" id="btnBannerExit" style="padding:3px 9px;font-size:11px;box-shadow:none;">В меню</button>
-  </div>
-
-  <div class="leaderboard">
-    <h3>Топ-10</h3>
-    <ol class="lb-list" id="lbList"></ol>
-    <canvas id="teamPieCanvas" width="100" height="100" class="hidden"></canvas>
-  </div>
-
-  <div class="stats-pill" id="statsPill">
-    <div><span>Масса:</span><strong id="hudMass">0</strong></div>
-    <div><span>Клетки:</span><strong id="hudCells">0/16</strong></div>
-    <div><span>Рекорд:</span><strong id="hudBest">0</strong></div>
-  </div>
-
-  <div class="minimap-box">
-    <canvas id="minimapCanvas" width="130" height="130"></canvas>
+<!-- Custom Confirmation Modal -->
+<div id="confirmModal" class="fixed inset-0 z-[100] hidden items-center justify-center bg-black/65 backdrop-blur-sm p-4">
+  <div class="glass-card w-full max-w-sm p-6">
+    <h3 id="confirmTitle" class="font-display text-lg font-extrabold mb-2">Подтверждение</h3>
+    <p id="confirmMessage" class="text-sm mb-5" style="color: var(--text-muted);"></p>
+    <div class="flex gap-3 justify-end">
+      <button id="confirmCancel" class="btn-ghost px-4 py-2 text-sm">Отмена</button>
+      <button id="confirmOk" class="px-4 py-2 text-sm font-bold rounded-xl text-white bg-red-600 hover:bg-red-500">Удалить</button>
+    </div>
   </div>
 </div>
 
-<!-- Touch Controls -->
-<div class="touch-controls" id="touchControls">
-  <button class="touch-btn" id="btnTouchSplit">Разде-<br>лить</button>
-  <button class="touch-btn" id="btnTouchEject">Масса</button>
-</div>
+<!-- Chart Tooltip -->
+<div id="chartTooltip" class="fixed z-[95] pointer-events-none hidden px-3 py-2 rounded-xl text-xs font-semibold shadow-xl" style="background: var(--card-solid); border: 1px solid var(--border-strong); color: var(--text);"></div>
 
-<!-- Start Menu Overlay -->
-<div class="overlay" id="menuOverlay">
-  <div class="menu-card">
-    <div class="brand">
-      <div class="brand-dots">
-        <span class="d1"></span><span class="d2"></span><span class="d3"></span>
+<!-- ================= AUTH SCREEN ================= -->
+<div id="authScreen" class="min-h-screen flex items-center justify-center p-4">
+  <div class="glass-card w-full max-w-lg p-6 sm:p-8 relative overflow-hidden">
+    <!-- Decorative corner suits -->
+    <div class="absolute -top-6 -right-4 text-7xl opacity-10 pointer-events-none select-none" style="color: var(--emerald);">♠</div>
+    <div class="absolute -bottom-6 -left-4 text-7xl opacity-10 pointer-events-none select-none" style="color: var(--ruby);">♥</div>
+
+    <!-- Brand -->
+    <div class="flex items-center gap-3 mb-6 relative">
+      <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl shadow-lg" style="background: linear-gradient(135deg,#10b981,#047857); color: #fff;">
+        ♠
       </div>
-      <h1>СФЕРА.IO</h1>
+      <div>
+        <h1 class="font-display text-2xl sm:text-3xl font-extrabold tracking-tight leading-none">КЛУБНЫЙ СТОЛ</h1>
+        <p class="text-xs font-semibold uppercase tracking-widest mt-1" style="color: var(--emerald);">Poker Stats Club · Дружеская лига</p>
+      </div>
     </div>
 
-    <input type="text" id="nickInput" class="nick-input" placeholder="Введите никнейм" maxlength="16" autocomplete="off">
+    <!-- Step 1: Login input -->
+    <div id="authStepLogin">
+      <p class="text-sm mb-4" style="color: var(--text-muted);">
+        Учёт дружеских домашних игр на условные <b>игровые фишки</b> и рейтинговые очки лиги. Вход без пароля — просто укажите свой логин.
+      </p>
+      <form id="loginForm" class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider mb-1.5" style="color: var(--text-muted);">Ваш логин / никнейм</label>
+          <input id="loginInput" type="text" class="input-field text-base font-semibold" placeholder="Например: Алексей, Макс, Шарк..." maxlength="24" autocomplete="off" required>
+        </div>
+        <button type="submit" class="btn-primary w-full py-3.5 text-base flex items-center justify-center gap-2">
+          <span>Войти в клуб</span>
+          <span>→</span>
+        </button>
+      </form>
 
-    <div class="mode-group">
-      <button class="mode-btn active" data-mode="ffa">FFA</button>
-      <button class="mode-btn" data-mode="teams">Команды</button>
-      <button class="mode-btn" data-mode="experimental">Эксперимент</button>
+      <!-- Existing Club Players -->
+      <div id="authExistingBlock" class="mt-6 pt-5" style="border-top: 1px solid var(--border);">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-xs font-bold uppercase tracking-wider" style="color: var(--text-muted);">Игроки клуба</span>
+          <span id="authPlayersCount" class="text-xs font-semibold tabular" style="color: var(--text-muted);"></span>
+        </div>
+        <div id="authPlayersList" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <!-- Empty club quick demo -->
+      <div id="authDemoHint" class="mt-5 p-3.5 sub-card flex flex-wrap items-center justify-between gap-3 hidden">
+        <span class="text-xs" style="color: var(--text-muted);">Клуб пока пуст. Загрузить 5 игроков и 12 партий для просмотра?</span>
+        <button id="authLoadDemoBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold" style="background: var(--gold-soft); color: var(--gold); border: 1px solid rgba(245,158,11,0.35);">
+          Загрузить демо-данные
+        </button>
+      </div>
     </div>
 
-    <div class="action-row">
-      <button class="btn btn-play" id="btnPlay">Играть</button>
-      <button class="btn btn-spectate" id="btnSpectate">Наблюдать</button>
+    <!-- Step 2: New Player Mini Setup -->
+    <div id="authStepNew" class="hidden">
+      <div class="flex items-center gap-3 mb-4">
+        <button type="button" id="authBackBtn" class="btn-ghost px-3 py-1.5 text-xs">← Назад</button>
+        <div>
+          <h2 class="font-display text-lg font-extrabold">Новый профиль: <span id="newPlayerNameLabel" style="color: var(--emerald);"></span></h2>
+          <p class="text-xs" style="color: var(--text-muted);">Выберите иконку, цвет и девиз за столом</p>
+        </div>
+      </div>
+
+      <div class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider mb-2" style="color: var(--text-muted);">Аватар-иконка</label>
+          <div id="newAvatarPicker" class="grid grid-cols-6 gap-2"></div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider mb-2" style="color: var(--text-muted);">Цвет профиля</label>
+          <div id="newColorPicker" class="flex flex-wrap gap-2.5"></div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider mb-1.5" style="color: var(--text-muted);">Девиз (необязательно)</label>
+          <input id="newMottoInput" type="text" class="input-field text-sm" placeholder="Например: Люблю блеф на ривере" maxlength="60">
+        </div>
+        <button id="createProfileBtn" type="button" class="btn-primary w-full py-3.5 text-base">
+          Создать профиль и войти ♠
+        </button>
+      </div>
     </div>
 
-    <div class="settings-grid">
-      <label><input type="checkbox" id="optDark"> Тёмная тема</label>
-      <label><input type="checkbox" id="optGrid" checked> Сетка</label>
-      <label><input type="checkbox" id="optMass"> Показывать массу</label>
-      <label><input type="checkbox" id="optNoNames"> Без имён</label>
-      <label><input type="checkbox" id="optNoColors"> Без цветов</label>
-      <label><input type="checkbox" id="optSound" checked> Звук</label>
+    <div class="mt-5 flex items-center justify-between text-[11px]" style="color: var(--text-muted);">
+      <span id="authStorageBadge">Проверка хранилища...</span>
+      <span>Только условные фишки</span>
     </div>
-
-    <div class="controls-hint">Мышь — движение • Пробел — разделить • W — выбросить массу</div>
   </div>
 </div>
 
-<!-- Death Modal -->
-<div class="overlay hidden" id="deathOverlay">
-  <div class="menu-card">
-    <div class="death-title">Вас поглотили!</div>
-    <div class="death-stats">
-      <div class="death-stat"><small>Макс. масса</small><strong id="statMaxMass">0</strong></div>
-      <div class="death-stat"><small>Время в игре</small><strong id="statTime">0:00</strong></div>
-      <div class="death-stat"><small>Съедено клеток</small><strong id="statKills">0</strong></div>
-      <div class="death-stat"><small>Лучшее место</small><strong id="statBestRank">—</strong></div>
-      <div class="death-stat" style="grid-column: span 2;"><small>Личный рекорд</small><strong id="statRecord">0</strong></div>
+<!-- ================= MAIN APP ================= -->
+<div id="appScreen" class="hidden min-h-screen flex flex-col">
+  <!-- Header -->
+  <header class="sticky top-0 z-40 border-b" style="background: var(--card); border-color: var(--border); backdrop-filter: blur(14px);">
+    <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+      <!-- Logo -->
+      <div class="flex items-center gap-2.5 cursor-pointer" data-nav="leaderboard">
+        <div class="w-9 h-9 rounded-xl flex items-center justify-center text-lg text-white shrink-0" style="background: linear-gradient(135deg,#10b981,#047857);">♠</div>
+        <div class="hidden sm:block">
+          <div class="font-display text-base font-extrabold leading-none">КЛУБНЫЙ СТОЛ</div>
+          <div class="text-[10px] font-semibold uppercase tracking-widest mt-0.5" style="color: var(--emerald);">Poker Stats Club</div>
+        </div>
+      </div>
+
+      <!-- Desktop Nav -->
+      <nav class="hidden lg:flex items-center gap-1" id="desktopNav">
+        <button class="nav-tab active" data-nav="leaderboard">🏆 Рейтинг</button>
+        <button class="nav-tab" data-nav="add">➕ Добавить игру</button>
+        <button class="nav-tab" data-nav="profile">👤 Профиль</button>
+        <button class="nav-tab" data-nav="history">📜 История игр</button>
+        <button class="nav-tab" data-nav="settings">⚙️ Правила и настройки</button>
+      </nav>
+
+      <!-- Current User & Actions -->
+      <div class="flex items-center gap-2">
+        <button id="themeToggleBtn" class="btn-ghost w-9 h-9 flex items-center justify-center text-base p-0" title="Переключить тему">🌙</button>
+        <button id="headerProfileBtn" class="flex items-center gap-2 px-2.5 py-1.5 rounded-xl border transition-colors" style="background: var(--bg-elev); border-color: var(--border);">
+          <span id="headerAvatar" class="w-7 h-7 rounded-lg flex items-center justify-center text-sm font-bold text-white shrink-0"></span>
+          <div class="text-left leading-tight hidden sm:block">
+            <div id="headerName" class="text-xs font-bold max-w-[110px] truncate"></div>
+            <div id="headerRank" class="text-[10px] tabular" style="color: var(--gold);"></div>
+          </div>
+        </button>
+        <button id="logoutBtn" class="btn-ghost px-3 py-1.5 text-xs hidden sm:inline-flex">Сменить игрока</button>
+      </div>
     </div>
-    <div class="action-row" style="margin-bottom:0;">
-      <button class="btn btn-play" id="btnRetry">Играть снова</button>
-      <button class="btn btn-spectate" id="btnDeathSpectate">Наблюдать</button>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-5 pb-28 lg:pb-10">
+
+    <!-- Demo Banner -->
+    <div id="demoBanner" class="hidden mb-5 p-3.5 rounded-2xl border flex flex-wrap items-center justify-between gap-3" style="background: var(--gold-soft); border-color: rgba(245,158,11,0.35);">
+      <div class="flex items-center gap-2.5 text-sm font-semibold">
+        <span>✨</span>
+        <span>В клубе активны демо-данные (5 игроков и 12 партий) для ознакомления.</span>
+      </div>
+      <button id="bannerClearDemoBtn" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500 text-black hover:bg-amber-400">
+        Очистить демо-данные
+      </button>
     </div>
-  </div>
+
+    <!-- ===== TAB 1: LEADERBOARD ===== -->
+    <section id="tab-leaderboard" class="space-y-6">
+      <!-- KPI Row -->
+      <div id="kpiGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"></div>
+
+      <!-- Empty club state -->
+      <div id="lbEmptyState" class="hidden glass-card p-10 text-center">
+        <div class="text-5xl mb-3">🃏</div>
+        <h3 class="font-display text-xl font-extrabold mb-2">В клубе пока нет сыгранных партий</h3>
+        <p class="text-sm max-w-md mx-auto mb-5" style="color: var(--text-muted);">
+          Запишите свою первую дружескую игру или загрузите готовые демо-данные, чтобы сразу увидеть пьедестал, графики и ачивки.
+        </p>
+        <div class="flex flex-wrap gap-3 justify-center">
+          <button class="btn-primary px-5 py-2.5 text-sm" data-nav="add">➕ Добавить первую игру</button>
+          <button id="lbLoadDemoBtn" class="btn-ghost px-5 py-2.5 text-sm">✨ Загрузить демо-данные</button>
+        </div>
+      </div>
+
+      <!-- Top-3 Podium -->
+      <div id="podiumSection" class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end"></div>
+
+      <!-- Filters + Table -->
+      <div id="lbTableSection" class="glass-card p-4 sm:p-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
+          <h2 class="font-display text-xl font-extrabold flex items-center gap-2">
+            <span>Таблица лидеров</span>
+            <span class="text-xs font-bold px-2 py-0.5 rounded-full tabular" style="background: var(--emerald-soft); color: var(--emerald);" id="lbCountBadge">0</span>
+          </h2>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="lbFormatFilter" class="input-field !w-auto !py-2 !text-xs font-semibold">
+              <option value="all">Формат: Все</option>
+              <option value="Турнир">Турнир</option>
+              <option value="Сит-энд-гоу">Сит-энд-гоу</option>
+              <option value="Свободная партия">Свободная партия</option>
+            </select>
+            <select id="lbPeriodFilter" class="input-field !w-auto !py-2 !text-xs font-semibold">
+              <option value="all">Период: Всё время</option>
+              <option value="month">Этот месяц</option>
+              <option value="week">Эта неделя</option>
+            </select>
+            <input id="lbSearchInput" type="text" class="input-field !w-44 !py-2 !text-xs" placeholder="Поиск игрока...">
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="club-table">
+            <thead>
+              <tr>
+                <th data-sort="rank">#</th>
+                <th data-sort="name">Игрок</th>
+                <th data-sort="games">Игр</th>
+                <th data-sort="wins">1-е место</th>
+                <th data-sort="itm">Топ-3 (ITM)</th>
+                <th data-sort="avgPlace">Ср. место</th>
+                <th data-sort="knockouts">Нокауты</th>
+                <th data-sort="chipBalance">Баланс фишек</th>
+                <th data-sort="points">Очки лиги</th>
+                <th>Серия</th>
+              </tr>
+            </thead>
+            <tbody id="lbTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Hall of Fame + Activity Chart -->
+      <div id="lbBottomGrid" class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-5 glass-card p-5">
+          <h3 class="font-display text-lg font-extrabold mb-4 flex items-center gap-2">
+            <span>🏛️</span><span>Зал славы</span>
+          </h3>
+          <div id="hallOfFameGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3"></div>
+        </div>
+        <div class="lg:col-span-7 glass-card p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <h3 class="font-display text-lg font-extrabold">Динамика клуба</h3>
+            <div class="flex gap-1.5">
+              <button id="clubChartPointsBtn" class="seg-btn active !py-1.5 !px-3 !text-xs">ТОП-5 по очкам</button>
+              <button id="clubChartActivityBtn" class="seg-btn !py-1.5 !px-3 !text-xs">Игры по неделям</button>
+            </div>
+          </div>
+          <div class="relative w-full h-64">
+            <canvas id="clubChartCanvas" class="w-full h-full"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== TAB 2: ADD / EDIT GAME ===== -->
+    <section id="tab-add" class="hidden">
+      <div class="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <div class="lg:col-span-7 glass-card p-5 sm:p-6">
+          <div class="flex items-center justify-between mb-5">
+            <div>
+              <h2 id="addFormTitle" class="font-display text-2xl font-extrabold">Добавить игру</h2>
+              <p class="text-xs mt-1" style="color: var(--text-muted);">Быстрый ввод результата дружеской партии на условные фишки</p>
+            </div>
+            <button id="cancelEditBtn" class="btn-ghost px-3 py-1.5 text-xs hidden">Отмена правки</button>
+          </div>
+
+          <form id="gameForm" class="space-y-4">
+            <input type="hidden" id="editingGameId" value="">
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider mb-1.5" style="color: var(--text-muted);">Игрок</label>
+                <select id="gamePlayerSelect" class="input-field font-semibold"></select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider mb-1.5" style="color: var(--text-muted);">Дата игры</label>
+                <input id="gameDateInput" type="date" class="input-field tabular" required>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider mb-1.5" style="color: var(--text-muted);">Название стола / события</label>
+              <input id="gameEventInput" type="text" class="input-field" placeholder="Например: Пятничный турнир #12" maxlength="60">
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider mb-1.5" style="color: var(--text-muted);">Формат</label>
+              <div class="grid grid-cols-3 gap-2" id="gameFormatBtns">
+                <button type="button" class="seg-btn active" data-format="Турнир">Турнир</button>
+                <button type="button" class="seg-btn" data-format="Сит-энд-гоу">Сит-энд-гоу</button>
+                <button type="button" class="seg-btn" data-format="Свободная партия">Свободная</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
+              <div>
+                <div class="flex items-center justify-between mb-1.5">
+                  <label class="text-xs font-bold uppercase tracking-wider" style="color: var(--text-muted);">Игроков за столом</label>
+                  <span id="gamePlayersCountVal" class="font-display text-lg font-extrabold tabular" style="color: var(--emerald);">6</span>
+                </div>
+                <input id="gamePlayersCount" type="range" min="2" max="12" value="6" class="w-full accent-emerald-500 cursor-pointer">
+                <div class="flex justify-between text-[10px] mt-1 tabular" style="color: var(--text-muted);"><span>2</span><span>6</span><span>12</span></div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider mb-1.5" style="color: var(--text-muted);">Нокауты (выбито соперников)</label>
+                <div class="flex items-center gap-2">
+                  <button type="button" id="koMinus" class="place-pill w-11 h-11 text-lg">−</button>
+                  <input id="gameKoInput" type="number" min="0" max="20" value="0" class="input-field text-center font-extrabold text-lg tabular !py-2">
+                  <button type="button" id="koPlus" class="place-pill w-11 h-11 text-lg">+</button>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <label class="text-xs font-bold uppercase tracking-wider" style="color: var(--text-muted);">Занятое место <span id="placeOptionalHint" class="hidden lowercase font-normal">(необязательно)</span></label>
+                <button type="button" id="clearPlaceBtn" class="hidden text-xs font-semibold underline" style="color: var(--text-muted);">Без места</button>
+              </div>
+              <div id="placeButtonsGrid" class="flex flex-wrap gap-2"></div>
+            </div>
+
+            <div class="p-4 sub-card space-y-3">
+              <div class="text-xs font-bold uppercase tracking-wider" style="color: var(--gold);">Условные игровые фишки</div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label class="block text-[11px] font-semibold mb-1" style="color: var(--text-muted);">Стартовый стек</label>
+                  <input id="gameStartStack" type="number" min="0" step="100" value="1000" class="input-field font-bold tabular !py-2">
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold mb-1" style="color: var(--text-muted);">Докупки (ребаи)</label>
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" id="rebuyMinus" class="place-pill !min-w-[38px] !h-[40px]">−</button>
+                    <input id="gameRebuys" type="number" min="0" max="20" value="0" class="input-field text-center font-bold tabular !py-2">
+                    <button type="button" id="rebuyPlus" class="place-pill !min-w-[38px] !h-[40px]">+</button>
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold mb-1" style="color: var(--text-muted);">Итоговый стек</label>
+                  <input id="gameEndStack" type="number" min="0" step="100" value="2500" class="input-field font-bold tabular !py-2">
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider mb-1.5" style="color: var(--text-muted);">Лучшая собранная комбинация</label>
+              <select id="gameBestHand" class="input-field font-semibold"></select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider mb-1.5" style="color: var(--text-muted);">Заметка</label>
+              <textarea id="gameNoteInput" rows="2" class="input-field text-sm" placeholder="Например: Собрал фулл-хаус на ривере против Макса" maxlength="200"></textarea>
+            </div>
+
+            <button type="submit" id="saveGameBtn" class="btn-primary w-full py-3.5 text-base">
+              Сохранить результат партии ♠
+            </button>
+          </form>
+        </div>
+
+        <!-- Live Preview -->
+        <div class="lg:col-span-5 glass-card p-5 sm:p-6 lg:sticky lg:top-24">
+          <div class="text-xs font-bold uppercase tracking-widest mb-3" style="color: var(--emerald);">Живой предпросмотр</div>
+          <div class="space-y-3">
+            <div class="p-4 sub-card flex items-center justify-between">
+              <div>
+                <div class="text-xs" style="color: var(--text-muted);">Чистый результат в фишках</div>
+                <div class="text-[11px]" style="color: var(--text-muted);" id="prevChipsFormula">2 500 − 1 000</div>
+              </div>
+              <div id="prevChipsNet" class="font-display text-2xl font-extrabold tabular">+1 500</div>
+            </div>
+
+            <div class="p-4 sub-card flex items-center justify-between" style="border-color: rgba(16,185,129,0.35);">
+              <div>
+                <div class="text-xs" style="color: var(--text-muted);">Начисляемые очки лиги</div>
+                <div class="text-[11px]" style="color: var(--text-muted);" id="prevFormulaName">Формула: Классика</div>
+              </div>
+              <div id="prevPoints" class="font-display text-3xl font-extrabold tabular" style="color: var(--gold);">+17</div>
+            </div>
+
+            <div id="prevBreakdown" class="p-3.5 sub-card text-xs space-y-1.5" style="color: var(--text-muted);"></div>
+
+            <div class="p-3.5 rounded-xl text-xs" style="background: var(--emerald-soft); color: var(--emerald);">
+              💡 Совет: при 1-м месте без докупок по классической формуле даётся бонус <b>+2 очка</b> за чистую победу!
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== TAB 3: PROFILE ===== -->
+    <section id="tab-profile" class="hidden space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h2 class="font-display text-2xl font-extrabold">Профиль игрока</h2>
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-semibold" style="color: var(--text-muted);">Показать:</span>
+          <select id="profilePlayerSelect" class="input-field !w-auto !py-2 !text-sm font-semibold"></select>
+        </div>
+      </div>
+
+      <!-- Profile Hero Card -->
+      <div id="profileHeroCard" class="glass-card p-5 sm:p-6"></div>
+
+      <!-- Edit own profile modal/panel inline -->
+      <div id="editOwnProfilePanel" class="hidden glass-card p-5">
+        <h3 class="font-display text-base font-extrabold mb-3">Редактировать мой профиль</h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs font-bold uppercase mb-1.5" style="color: var(--text-muted);">Аватар</label>
+            <div id="editAvatarPicker" class="grid grid-cols-6 gap-1.5"></div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase mb-1.5" style="color: var(--text-muted);">Цвет</label>
+            <div id="editColorPicker" class="flex flex-wrap gap-2"></div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase mb-1.5" style="color: var(--text-muted);">Девиз</label>
+            <input id="editMottoInput" type="text" class="input-field text-sm mb-2" maxlength="60">
+            <div class="flex gap-2">
+              <button id="saveOwnProfileBtn" class="btn-primary px-4 py-2 text-xs">Сохранить</button>
+              <button id="cancelOwnProfileBtn" class="btn-ghost px-4 py-2 text-xs">Отмена</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 8 KPIs -->
+      <div id="profileKpiGrid" class="grid grid-cols-2 md:grid-cols-4 gap-3"></div>
+
+      <!-- Progress & Place Distribution -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-8 glass-card p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <h3 class="font-display text-lg font-extrabold">График прогресса</h3>
+            <div class="flex gap-1.5">
+              <button id="profChartPointsBtn" class="seg-btn active !py-1.5 !px-3 !text-xs">Очки лиги</button>
+              <button id="profChartChipsBtn" class="seg-btn !py-1.5 !px-3 !text-xs">Баланс фишек</button>
+            </div>
+          </div>
+          <div class="relative w-full h-64">
+            <canvas id="profileChartCanvas" class="w-full h-full"></canvas>
+          </div>
+        </div>
+        <div class="lg:col-span-4 glass-card p-5">
+          <h3 class="font-display text-lg font-extrabold mb-4">Распределение мест</h3>
+          <div id="placeDistBars" class="space-y-3"></div>
+        </div>
+      </div>
+
+      <!-- Achievements -->
+      <div class="glass-card p-5">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="font-display text-lg font-extrabold">Достижения и бейджи</h3>
+          <span id="achievementsCount" class="text-xs font-bold px-2.5 py-1 rounded-full tabular" style="background: var(--gold-soft); color: var(--gold);">0 / 10</span>
+        </div>
+        <div id="achievementsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"></div>
+      </div>
+
+      <!-- Head to Head Compare -->
+      <div class="glass-card p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <h3 class="font-display text-lg font-extrabold">Сравнить с игроком («Лицом к лицу»)</h3>
+          <select id="compareSelect" class="input-field !w-auto !py-2 !text-sm font-semibold"></select>
+        </div>
+        <div id="compareTableWrap"></div>
+      </div>
+
+      <!-- Player Game History -->
+      <div class="glass-card p-5">
+        <h3 class="font-display text-lg font-extrabold mb-4">История игр игрока</h3>
+        <div id="profileGamesList" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- ===== TAB 4: HISTORY ===== -->
+    <section id="tab-history" class="hidden space-y-5">
+      <div class="glass-card p-4 sm:p-5">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
+          <h2 class="font-display text-2xl font-extrabold">История игр клуба</h2>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="histPlayerFilter" class="input-field !w-auto !py-2 !text-xs font-semibold">
+              <option value="all">Все игроки</option>
+            </select>
+            <select id="histFormatFilter" class="input-field !w-auto !py-2 !text-xs font-semibold">
+              <option value="all">Все форматы</option>
+              <option value="Турнир">Турнир</option>
+              <option value="Сит-энд-гоу">Сит-энд-гоу</option>
+              <option value="Свободная партия">Свободная партия</option>
+            </select>
+            <input id="histSearchInput" type="text" class="input-field !w-48 !py-2 !text-xs" placeholder="Поиск по столу/заметке...">
+          </div>
+        </div>
+        <div id="historyFeed" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- ===== TAB 5: SETTINGS & RULES ===== -->
+    <section id="tab-settings" class="hidden space-y-5 max-w-4xl mx-auto">
+      <div class="glass-card p-5 sm:p-6">
+        <h2 class="font-display text-2xl font-extrabold mb-1">Система начисления очков лиги</h2>
+        <p class="text-xs mb-4" style="color: var(--text-muted);">При смене формулы весь рейтинг и графики клуба пересчитываются мгновенно.</p>
+        <div id="formulaCards" class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-5"></div>
+
+        <!-- Mini calculator -->
+        <div class="p-4 sub-card">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="text-sm font-bold">Мини-калькулятор таблицы очков (0 нокаутов)</div>
+            <div class="flex items-center gap-2 text-xs font-semibold">
+              <span>Игроков (N):</span>
+              <input id="calcN" type="number" min="2" max="12" value="6" class="input-field !w-16 !py-1 text-center font-bold tabular">
+            </div>
+          </div>
+          <div id="calcGrid" class="grid grid-cols-3 sm:grid-cols-6 gap-2 text-center"></div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div class="glass-card p-5 space-y-4">
+          <h3 class="font-display text-lg font-extrabold">Внешний вид и данные</h3>
+          <div class="flex items-center justify-between p-3 sub-card">
+            <span class="text-sm font-semibold">Тема оформления</span>
+            <button id="settingsThemeBtn" class="btn-ghost px-3 py-1.5 text-xs">Тёмная / Светлая</button>
+          </div>
+          <div class="flex items-center justify-between p-3 sub-card">
+            <div>
+              <div class="text-sm font-semibold">Статус хранилища</div>
+              <div id="settingsStorageDesc" class="text-xs mt-0.5" style="color: var(--emerald);"></div>
+            </div>
+            <span id="settingsStorageDot" class="w-3 h-3 rounded-full bg-emerald-500"></span>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="settingsLoadDemoBtn" class="btn-ghost flex-1 py-2.5 text-xs">✨ Загрузить демо</button>
+            <button id="settingsClearDemoBtn" class="btn-ghost flex-1 py-2.5 text-xs" style="color: var(--ruby);">🗑 Удалить демо</button>
+          </div>
+        </div>
+
+        <div class="glass-card p-5 space-y-4">
+          <h3 class="font-display text-lg font-extrabold">Экспорт и резервные копии</h3>
+          <p class="text-xs" style="color: var(--text-muted);">Вы можете скачать все игры в CSV для Excel или сделать полный JSON-бэкап клуба.</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button id="exportCsvBtn" class="btn-primary py-2.5 text-sm">⬇ Экспорт CSV</button>
+            <button id="exportJsonBtn" class="btn-ghost py-2.5 text-sm">⬇ Бэкап JSON</button>
+          </div>
+          <label class="btn-ghost w-full py-2.5 text-sm flex items-center justify-center gap-2 cursor-pointer">
+            <span>⬆ Импорт JSON-бэкапа</span>
+            <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden">
+          </label>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 mobile-nav px-2 py-2 grid grid-cols-5 gap-1">
+    <button class="flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-bold nav-mobile-btn" data-nav="leaderboard">
+      <span class="text-lg leading-none mb-1">🏆</span><span>Рейтинг</span>
+    </button>
+    <button class="flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-bold nav-mobile-btn" data-nav="add">
+      <span class="text-lg leading-none mb-1">➕</span><span>Игра</span>
+    </button>
+    <button class="flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-bold nav-mobile-btn" data-nav="profile">
+      <span class="text-lg leading-none mb-1">👤</span><span>Профиль</span>
+    </button>
+    <button class="flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-bold nav-mobile-btn" data-nav="history">
+      <span class="text-lg leading-none mb-1">📜</span><span>История</span>
+    </button>
+    <button class="flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-bold nav-mobile-btn" data-nav="settings">
+      <span class="text-lg leading-none mb-1">⚙️</span><span>Ещё</span>
+    </button>
+  </nav>
 </div>
 
-<script>
-(() => {
-  'use strict';
+<script type="module">
+/* =====================================================================
+   CONSTANTS & HELPERS
+   ===================================================================== */
+const AVATARS = ['♠', '♥', '♦', '♣', '👑', '⭐', '⚡', '🛡', '🎯', '🔥', '🎲', '💎'];
+const PROFILE_COLORS = ['#10b981', '#f59e0b', '#ef4444', '#3b82f6', '#8b5cf6', '#ec4899', '#14b8a6', '#f97316'];
 
-  /* =========================================================================
-     CONSTANTS & CONFIG
-     ========================================================================= */
-  const WORLD_SIZE = 4500;
-  const GRID_STEP = 50;
-  const MAX_CELLS_PER_OWNER = 16;
-  const START_MASS = 24;
-  const SPLIT_MIN_MASS = 36;
-  const EJECT_MIN_MASS = 36;
-  const EJECT_COST = 16;
-  const EJECT_PELLET_MASS = 13;
-  const EJECT_INTERVAL = 0.12; // 120ms while holding W
-  const TARGET_PELLETS = 600;
-  const TARGET_VIRUSES = 18;
-  const TARGET_MOTHERS = 6;
-  const TARGET_BOTS = 38;
-  const VIRUS_BASE_MASS = 100;
-  const VIRUS_POP_MASS = 190;
-  const MOTHER_BASE_MASS = 165;
+const HANDS = [
+  'Старшая карта', 'Пара', 'Две пары', 'Сет / Тройка', 'Стрит',
+  'Флеш', 'Фулл-хаус', 'Каре', 'Стрит-флеш', 'Роял-флеш'
+];
 
-  const STORAGE_NICK = 'sfera_io_nick';
-  const STORAGE_BEST = 'sfera_io_best';
-  const STORAGE_OPTS = 'sfera_io_opts';
+const FORMULAS = {
+  classic: {
+    id: 'classic',
+    name: 'Классика',
+    desc: '(N - место + 1)*2 + бонусы за 1-е (+5), топ-3 (+2), нокауты (+1.5) и чистую победу (+2).',
+    calc: (g) => {
+      if (!g.place || g.format === 'Свободная партия') {
+        const koPts = (Number(g.knockouts) || 0) * 1.5;
+        return { total: round1(koPts + 1), parts: [['Участие', 1], ['Нокауты', round1(koPts)]] };
+      }
+      const n = Number(g.totalPlayers) || 6;
+      const p = Number(g.place) || n;
+      const base = Math.max(0, (n - p + 1) * 2);
+      const winBonus = p === 1 ? 5 : 0;
+      const top3Bonus = p <= 3 ? 2 : 0;
+      const koPts = (Number(g.knockouts) || 0) * 1.5;
+      const cleanWin = (p === 1 && (Number(g.rebuys) || 0) === 0) ? 2 : 0;
+      const total = round1(base + winBonus + top3Bonus + koPts + cleanWin);
+      const parts = [['База места', base]];
+      if (winBonus) parts.push(['1-е место', winBonus]);
+      if (top3Bonus) parts.push(['Топ-3', top3Bonus]);
+      if (koPts) parts.push(['Нокауты', round1(koPts)]);
+      if (cleanWin) parts.push(['Без докупок', cleanWin]);
+      return { total, parts };
+    }
+  },
+  simple: {
+    id: 'simple',
+    name: 'Простая убывающая',
+    desc: 'N - место + 1 + 0.5 за каждый нокаут.',
+    calc: (g) => {
+      const koPts = (Number(g.knockouts) || 0) * 0.5;
+      if (!g.place || g.format === 'Свободная партия') {
+        return { total: round1(1 + koPts), parts: [['Участие', 1], ['Нокауты', round1(koPts)]] };
+      }
+      const n = Number(g.totalPlayers) || 6;
+      const p = Number(g.place) || n;
+      const base = Math.max(1, n - p + 1);
+      const parts = [['За место', base]];
+      if (koPts) parts.push(['Нокауты', round1(koPts)]);
+      return { total: round1(base + koPts), parts };
+    }
+  },
+  stability: {
+    id: 'stability',
+    name: 'Награда за стабильность',
+    desc: 'round(10 * √N / место + нокауты) — высоко ценит призовые места.',
+    calc: (g) => {
+      const ko = Number(g.knockouts) || 0;
+      if (!g.place || g.format === 'Свободная партия') {
+        return { total: Math.round(2 + ko), parts: [['Участие', 2], ['Нокауты', ko]] };
+      }
+      const n = Number(g.totalPlayers) || 6;
+      const p = Number(g.place) || n;
+      const raw = (10 * Math.sqrt(n)) / p;
+      const total = Math.round(raw + ko);
+      return { total, parts: [['Стабильность', Math.round(raw)], ['Нокауты', ko]] };
+    }
+  }
+};
 
-  const BOT_NAMES = [
-    'Пельмень', 'Котлета', 'Акула', 'Комета', 'Батон', 'Тень', 'Краб', 'Панда',
-    'Бобр', 'Тигр', 'Сырник', 'Соник', 'Пиксель', 'Фантом', 'Метеор', 'Космо',
-    'Лис', 'Ёжик', 'Кефир', 'Звезда', 'Шустрик', 'Молния', 'Неон', 'Ракета',
-    'Зефир', 'Бублик', 'Вулкан', 'Гром', 'Тайга', 'Кекс', 'Орёл', 'Дракон',
-    'Кактус', 'Карась', 'Огонёк', 'Пингвин', 'Спутник', 'Магнит'
+function round1(x) { return Math.round(x * 10) / 10; }
+function esc(str) {
+  return String(str ?? '').replace(/[&<>"']/g, s => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[s]));
+}
+function fmtNum(n) {
+  return Number(n || 0).toLocaleString('ru-RU');
+}
+function fmtSigned(n) {
+  const v = Number(n || 0);
+  return (v > 0 ? '+' : '') + v.toLocaleString('ru-RU');
+}
+function fmtDate(iso) {
+  if (!iso) return '—';
+  const [y, m, d] = iso.split('-');
+  return d ? `${d}.${m}.${y}` : iso;
+}
+function genId(prefix = 'id') {
+  return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+}
+function chipNet(g) {
+  const start = Number(g.startStack) || 0;
+  const rebuys = Number(g.rebuys) || 0;
+  const end = Number(g.endStack) || 0;
+  return end - start * (1 + rebuys);
+}
+function handRank(h) {
+  const idx = HANDS.indexOf(h);
+  return idx >= 0 ? idx : 0;
+}
+
+/* =====================================================================
+   STORAGE ADAPTER (Firebase Firestore + localStorage Fallback)
+   ===================================================================== */
+const LS_PLAYERS = 'club_poker_players_v1';
+const LS_GAMES = 'club_poker_games_v1';
+const LS_CURRENT = 'club_poker_current_player_v1';
+const LS_FORMULA = 'club_poker_formula_v1';
+const LS_THEME = 'club_poker_theme_v1';
+
+class StorageAdapter {
+  constructor() {
+    this.mode = 'local'; // 'firebase' | 'local'
+    this.db = null;
+    this.auth = null;
+    this.appId = typeof __app_id !== 'undefined' ? __app_id : 'club-poker-stats';
+    this.unsubs = [];
+    this.onChange = null;
+  }
+
+  async init(onChange) {
+    this.onChange = onChange;
+    if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+      try {
+        const { initializeApp } = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js');
+        const { getAuth, signInAnonymously, signInWithCustomToken } = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js');
+        const { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js');
+
+        const cfg = typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
+        const app = initializeApp(cfg);
+        this.auth = getAuth(app);
+        this.db = getFirestore(app);
+        this._fs = { collection, doc, setDoc, deleteDoc, onSnapshot };
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(this.auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(this.auth);
+        }
+
+        if (!this.auth.currentUser) throw new Error('No auth user');
+
+        this.mode = 'firebase';
+        this.subscribeCloud();
+        return 'firebase';
+      } catch (err) {
+        console.warn('Firebase fallback to localStorage:', err);
+        this.mode = 'local';
+      }
+    }
+    return 'local';
+  }
+
+  subscribeCloud() {
+    const { collection, onSnapshot } = this._fs;
+    const pRef = collection(this.db, 'artifacts', this.appId, 'public', 'data', 'players');
+    const gRef = collection(this.db, 'artifacts', this.appId, 'public', 'data', 'games');
+
+    this.unsubs.push(onSnapshot(pRef, (snap) => {
+      const players = [];
+      snap.forEach(d => players.push({ id: d.id, ...d.data() }));
+      state.players = players;
+      if (this.onChange) this.onChange();
+    }, (err) => console.error('Players snapshot error:', err)));
+
+    this.unsubs.push(onSnapshot(gRef, (snap) => {
+      const games = [];
+      snap.forEach(d => games.push({ id: d.id, ...d.data() }));
+      state.games = games;
+      if (this.onChange) this.onChange();
+    }, (err) => console.error('Games snapshot error:', err)));
+  }
+
+  loadLocal() {
+    try { state.players = JSON.parse(localStorage.getItem(LS_PLAYERS) || '[]'); } catch { state.players = []; }
+    try { state.games = JSON.parse(localStorage.getItem(LS_GAMES) || '[]'); } catch { state.games = []; }
+  }
+
+  saveLocal() {
+    try {
+      localStorage.setItem(LS_PLAYERS, JSON.stringify(state.players));
+      localStorage.setItem(LS_GAMES, JSON.stringify(state.games));
+    } catch (e) {}
+  }
+
+  async savePlayer(player) {
+    if (this.mode === 'firebase' && this.auth?.currentUser) {
+      const { doc, setDoc } = this._fs;
+      await setDoc(doc(this.db, 'artifacts', this.appId, 'public', 'data', 'players', player.id), player);
+    } else {
+      const idx = state.players.findIndex(p => p.id === player.id);
+      if (idx >= 0) state.players[idx] = player;
+      else state.players.push(player);
+      this.saveLocal();
+      if (this.onChange) this.onChange();
+    }
+  }
+
+  async saveGame(game) {
+    if (this.mode === 'firebase' && this.auth?.currentUser) {
+      const { doc, setDoc } = this._fs;
+      await setDoc(doc(this.db, 'artifacts', this.appId, 'public', 'data', 'games', game.id), game);
+    } else {
+      const idx = state.games.findIndex(g => g.id === game.id);
+      if (idx >= 0) state.games[idx] = game;
+      else state.games.push(game);
+      this.saveLocal();
+      if (this.onChange) this.onChange();
+    }
+  }
+
+  async deleteGame(gameId) {
+    if (this.mode === 'firebase' && this.auth?.currentUser) {
+      const { doc, deleteDoc } = this._fs;
+      await deleteDoc(doc(this.db, 'artifacts', this.appId, 'public', 'data', 'games', gameId));
+    } else {
+      state.games = state.games.filter(g => g.id !== gameId);
+      this.saveLocal();
+      if (this.onChange) this.onChange();
+    }
+  }
+
+  async deletePlayer(playerId) {
+    if (this.mode === 'firebase' && this.auth?.currentUser) {
+      const { doc, deleteDoc } = this._fs;
+      await deleteDoc(doc(this.db, 'artifacts', this.appId, 'public', 'data', 'players', playerId));
+    } else {
+      state.players = state.players.filter(p => p.id !== playerId);
+      this.saveLocal();
+      if (this.onChange) this.onChange();
+    }
+  }
+}
+
+const storage = new StorageAdapter();
+
+/* =====================================================================
+   APP STATE
+   ===================================================================== */
+const state = {
+  players: [],
+  games: [],
+  currentPlayerId: localStorage.getItem(LS_CURRENT) || null,
+  activeTab: 'leaderboard',
+  profileViewId: null,
+  formula: localStorage.getItem(LS_FORMULA) || 'classic',
+  theme: localStorage.getItem(LS_THEME) || 'dark',
+  lbSort: { key: 'points', dir: 'desc' },
+  clubChartMode: 'points',
+  profChartMode: 'points',
+  selectedFormat: 'Турнир',
+  selectedPlace: 1,
+  pendingLoginName: '',
+  pendingAvatar: AVATARS[0],
+  pendingColor: PROFILE_COLORS[0]
+};
+
+/* =====================================================================
+   UI UTILITIES (Toast, Confirm, Confetti)
+   ===================================================================== */
+function toast(message, icon = '✓') {
+  const wrap = document.getElementById('toastContainer');
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.innerHTML = `<span class="text-lg">${icon}</span><span>${esc(message)}</span>`;
+  wrap.appendChild(el);
+  setTimeout(() => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateX(16px)';
+    el.style.transition = 'all 0.2s ease';
+    setTimeout(() => el.remove(), 220);
+  }, 3200);
+}
+
+function askConfirm(title, message) {
+  return new Promise(resolve => {
+    const modal = document.getElementById('confirmModal');
+    document.getElementById('confirmTitle').textContent = title;
+    document.getElementById('confirmMessage').textContent = message;
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+    const clean = (val) => {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      ok.removeEventListener('click', onOk);
+      cancel.removeEventListener('click', onCancel);
+      resolve(val);
+    };
+    const ok = document.getElementById('confirmOk');
+    const cancel = document.getElementById('confirmCancel');
+    const onOk = () => clean(true);
+    const onCancel = () => clean(false);
+    ok.addEventListener('click', onOk);
+    cancel.addEventListener('click', onCancel);
+  });
+}
+
+function fireConfetti() {
+  const canvas = document.getElementById('confettiCanvas');
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  const colors = ['#10b981', '#f59e0b', '#fbbf24', '#ef4444', '#3b82f6', '#ffffff'];
+  const pieces = Array.from({ length: 70 }, () => ({
+    x: window.innerWidth / 2 + (Math.random() - 0.5) * 200,
+    y: window.innerHeight * 0.35,
+    vx: (Math.random() - 0.5) * 14,
+    vy: -6 - Math.random() * 10,
+    size: 5 + Math.random() * 6,
+    color: colors[Math.floor(Math.random() * colors.length)],
+    rot: Math.random() * 360,
+    vr: (Math.random() - 0.5) * 14,
+    life: 95 + Math.random() * 45
+  }));
+  let frame = 0;
+  function tick() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    let alive = 0;
+    for (const p of pieces) {
+      if (p.life <= 0) continue;
+      alive++;
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.32;
+      p.rot += p.vr;
+      p.life--;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate((p.rot * Math.PI) / 180);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+      ctx.restore();
+    }
+    if (alive > 0 && frame++ < 150) requestAnimationFrame(tick);
+    else ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
+  requestAnimationFrame(tick);
+}
+
+/* =====================================================================
+   STATS, ACHIEVEMENTS & TITLES
+   ===================================================================== */
+function filterGamesByPeriod(games, period) {
+  if (period === 'all') return games;
+  const now = new Date();
+  const msDay = 86400000;
+  return games.filter(g => {
+    const dt = new Date(g.date + 'T12:00:00');
+    const diff = (now - dt) / msDay;
+    if (period === 'week') return diff <= 7 && diff >= -1;
+    if (period === 'month') return dt.getMonth() === now.getMonth() && dt.getFullYear() === now.getFullYear();
+    return true;
+  });
+}
+
+function calcGamePoints(g) {
+  const f = FORMULAS[state.formula] || FORMULAS.classic;
+  return f.calc(g);
+}
+
+function computePlayerStats(playerId, gamesSubset = state.games) {
+  const pg = gamesSubset
+    .filter(g => g.playerId === playerId)
+    .sort((a, b) => (a.date + a.createdAt).localeCompare(b.date + b.createdAt));
+
+  let wins = 0, top3 = 0, knockouts = 0, chipBalance = 0, points = 0;
+  let placeSum = 0, placeCount = 0;
+  let cleanWins = 0, maxChipWin = -Infinity, bestHand = '—', bestHandRank = -1;
+  const placeDist = { 1: 0, 2: 0, 3: 0, 4: 0 };
+
+  let curStreak = 0, maxTop3Streak = 0;
+  for (const g of pg) {
+    const net = chipNet(g);
+    const pts = calcGamePoints(g).total;
+    chipBalance += net;
+    points += pts;
+    knockouts += Number(g.knockouts) || 0;
+    if (net > maxChipWin) maxChipWin = net;
+
+    if (g.bestHand && handRank(g.bestHand) > bestHandRank) {
+      bestHandRank = handRank(g.bestHand);
+      bestHand = g.bestHand;
+    }
+
+    if (g.place && g.format !== 'Свободная партия') {
+      const p = Number(g.place);
+      placeSum += p;
+      placeCount++;
+      if (p === 1) {
+        wins++;
+        placeDist[1]++;
+        if ((Number(g.rebuys) || 0) === 0) cleanWins++;
+      } else if (p === 2) placeDist[2]++;
+      else if (p === 3) placeDist[3]++;
+      else placeDist[4]++;
+
+      if (p <= 3) {
+        top3++;
+        curStreak++;
+        if (curStreak > maxTop3Streak) maxTop3Streak = curStreak;
+      } else {
+        curStreak = 0;
+      }
+    } else {
+      curStreak = 0;
+    }
+  }
+
+  const recentPlaces = pg.slice(-5).map(g => (g.place && g.format !== 'Свободная партия') ? g.place : '•');
+  return {
+    games: pg.length,
+    wins,
+    top3,
+    itm: placeCount ? Math.round((top3 / placeCount) * 100) : 0,
+    winPct: placeCount ? Math.round((wins / placeCount) * 100) : 0,
+    avgPlace: placeCount ? round1(placeSum / placeCount) : 0,
+    knockouts,
+    chipBalance,
+    points: round1(points),
+    cleanWins,
+    maxChipWin: maxChipWin === -Infinity ? 0 : maxChipWin,
+    bestHand,
+    bestHandRank,
+    maxTop3Streak,
+    placeDist,
+    recentPlaces,
+    history: pg
+  };
+}
+
+function computeTitle(s) {
+  if (s.games === 0) return 'Новичок клуба';
+  if (s.wins >= 3 && s.itm >= 60) return 'Акула стола';
+  if (s.wins >= 3) return 'Чемпион вечеров';
+  if (s.knockouts >= 8) return 'Снайпер нокаутов';
+  if (s.maxChipWin >= 3000) return 'Хайроллер фишек';
+  if (s.top3 >= 4) return 'Железный призёр';
+  return 'Участник лиги';
+}
+
+function computeAchievements(s) {
+  const list = [
+    { id: 'debut', icon: '🎲', name: 'Дебютант', desc: 'Сыграть 1 игру', val: s.games, max: 1 },
+    { id: 'king', icon: '👑', name: 'Король стола', desc: 'Первое 1-е место', val: s.wins, max: 1 },
+    { id: 'hat', icon: '🏆', name: 'Хет-трик', desc: '3 победы в клубе', val: s.wins, max: 3 },
+    { id: 'stab', icon: '🛡', name: 'Стабильность', desc: '5+ попаданий в топ-3', val: s.top3, max: 5 },
+    { id: 'hunt', icon: '🎯', name: 'Охотник', desc: '5+ нокаутов', val: s.knockouts, max: 5 },
+    { id: 'clean', icon: '💎', name: 'Чистая победа', desc: '1-е место без докупок', val: s.cleanWins, max: 1 },
+    { id: 'vet', icon: '⭐', name: 'Ветеран клуба', desc: '10+ сыгранных игр', val: s.games, max: 10 },
+    { id: 'quads', icon: '🃏', name: 'Каре и выше', desc: 'Каре, стрит-флеш или роял-флеш', val: s.bestHandRank >= 7 ? 1 : 0, max: 1 },
+    { id: 'stack', icon: '💰', name: 'Стальной стек', desc: 'Баланс за игру +3000 фишек', val: s.maxChipWin >= 3000 ? 1 : 0, max: 1 },
+    { id: 'streak', icon: '🔥', name: 'Серия', desc: '2+ игры подряд в топ-3', val: s.maxTop3Streak, max: 2 }
+  ];
+  return list.map(a => ({ ...a, unlocked: a.val >= a.max, pct: Math.min(100, Math.round((Math.max(0, a.val) / a.max) * 100)) }));
+}
+
+function getRankedPlayers(format = 'all', period = 'all') {
+  let g = filterGamesByPeriod(state.games, period);
+  if (format !== 'all') g = g.filter(x => x.format === format);
+
+  const rows = state.players.map(p => ({
+    player: p,
+    ...computePlayerStats(p.id, g)
+  }));
+  rows.sort((a, b) => b.points - a.points || b.wins - a.wins || b.chipBalance - a.chipBalance);
+  rows.forEach((r, idx) => r.rank = idx + 1);
+  return rows;
+}
+
+/* =====================================================================
+   DEMO DATA GENERATOR
+   ===================================================================== */
+async function loadDemoData() {
+  const demoPlayers = [
+    { id: 'demo_p1', name: 'Алексей', avatar: '👑', color: '#f59e0b', motto: 'Спокойствие и добор на ривере', isDemo: true, createdAt: Date.now() - 86400000 * 30 },
+    { id: 'demo_p2', name: 'Макс', avatar: '♠', color: '#10b981', motto: 'Агрессия — лучший блеф', isDemo: true, createdAt: Date.now() - 86400000 * 28 },
+    { id: 'demo_p3', name: 'Алина', avatar: '♦', color: '#ec4899', motto: 'Читаю столы как открытую книгу', isDemo: true, createdAt: Date.now() - 86400000 * 25 },
+    { id: 'demo_p4', name: 'Дмитрий', avatar: '⚡', color: '#3b82f6', motto: 'Люблю большие банки и нокауты', isDemo: true, createdAt: Date.now() - 86400000 * 22 },
+    { id: 'demo_p5', name: 'Ольга', avatar: '🔥', color: '#8b5cf6', motto: 'Фарт любит смелых', isDemo: true, createdAt: Date.now() - 86400000 * 20 }
   ];
 
-  const TEAM_COLORS = {
-    red:   { fill: '#E63946', stroke: '#B51F2B', name: 'Красные' },
-    green: { fill: '#2ECC71', stroke: '#1E9B52', name: 'Зелёные' },
-    blue:  { fill: '#1D70F5', stroke: '#124EB0', name: 'Синие' }
+  const daysAgo = (d) => {
+    const dt = new Date(Date.now() - d * 86400000);
+    return dt.toISOString().slice(0, 10);
   };
-  const TEAM_KEYS = ['red', 'green', 'blue'];
 
-  function massToRadius(mass) {
-    return Math.sqrt(Math.max(1, mass)) * 4.2;
+  const demoGames = [
+    { id: 'demo_g1', playerId: 'demo_p1', date: daysAgo(26), event: 'Пятничный турнир #1', format: 'Турнир', totalPlayers: 6, place: 1, startStack: 1000, rebuys: 0, endStack: 4200, knockouts: 3, bestHand: 'Фулл-хаус', note: 'Чистая победа без докупок!' },
+    { id: 'demo_g2', playerId: 'demo_p2', date: daysAgo(26), event: 'Пятничный турнир #1', format: 'Турнир', totalPlayers: 6, place: 2, startStack: 1000, rebuys: 1, endStack: 2600, knockouts: 1, bestHand: 'Флеш', note: 'Досадный бэд-бит в хедз-апе.' },
+    { id: 'demo_g3', playerId: 'demo_p3', date: daysAgo(21), event: 'Вечерний Сит-энд-гоу', format: 'Сит-энд-гоу', totalPlayers: 5, place: 1, startStack: 1000, rebuys: 0, endStack: 3500, knockouts: 2, bestHand: 'Каре', note: 'Каре дам на флопе!' },
+    { id: 'demo_g4', playerId: 'demo_p4', date: daysAgo(21), event: 'Вечерний Сит-энд-гоу', format: 'Сит-энд-гоу', totalPlayers: 5, place: 3, startStack: 1000, rebuys: 1, endStack: 1800, knockouts: 2, bestHand: 'Стрит', note: 'Выбил двоих на баббле.' },
+    { id: 'demo_g5', playerId: 'demo_p5', date: daysAgo(18), event: 'Пятничный турнир #2', format: 'Турнир', totalPlayers: 6, place: 2, startStack: 1000, rebuys: 0, endStack: 2800, knockouts: 1, bestHand: 'Сет / Тройка', note: 'Очень ровная игра.' },
+    { id: 'demo_g6', playerId: 'demo_p2', date: daysAgo(14), event: 'Пятничный турнир #3', format: 'Турнир', totalPlayers: 7, place: 1, startStack: 1000, rebuys: 0, endStack: 4900, knockouts: 4, bestHand: 'Стрит-флеш', note: 'Лучший вечер сезона!' },
+    { id: 'demo_g7', playerId: 'demo_p1', date: daysAgo(12), event: 'Свободный стол', format: 'Свободная партия', totalPlayers: 5, place: null, startStack: 1000, rebuys: 0, endStack: 2100, knockouts: 1, bestHand: 'Две пары', note: 'Спокойная разминка.' },
+    { id: 'demo_g8', playerId: 'demo_p3', date: daysAgo(9), event: 'Воскресный кубок', format: 'Турнир', totalPlayers: 6, place: 2, startStack: 1000, rebuys: 0, endStack: 2900, knockouts: 1, bestHand: 'Фулл-хаус', note: 'Отличный камбэк с короткого стека.' },
+    { id: 'demo_g9', playerId: 'demo_p1', date: daysAgo(7), event: 'Воскресный кубок', format: 'Турнир', totalPlayers: 6, place: 1, startStack: 1000, rebuys: 1, endStack: 4400, knockouts: 2, bestHand: 'Флеш', note: 'Забрал кубок на ривере!' },
+    { id: 'demo_g10', playerId: 'demo_p4', date: daysAgo(5), event: 'Сит-энд-гоу #4', format: 'Сит-энд-гоу', totalPlayers: 5, place: 1, startStack: 1000, rebuys: 0, endStack: 3200, knockouts: 3, bestHand: 'Стрит', note: 'Нокаут-машина.' },
+    { id: 'demo_g11', playerId: 'demo_p2', date: daysAgo(3), event: 'Пятничный турнир #4', format: 'Турнир', totalPlayers: 6, place: 3, startStack: 1000, rebuys: 1, endStack: 1900, knockouts: 2, bestHand: 'Две пары', note: 'Попал в призы.' },
+    { id: 'demo_g12', playerId: 'demo_p5', date: daysAgo(1), event: 'Пятничный турнир #4', format: 'Турнир', totalPlayers: 6, place: 1, startStack: 1000, rebuys: 0, endStack: 3900, knockouts: 2, bestHand: 'Фулл-хаус', note: 'Фулл-хаус против Алина!' }
+  ].map((g, i) => ({ ...g, isDemo: true, createdAt: Date.now() - (12 - i) * 60000 }));
+
+  for (const p of demoPlayers) await storage.savePlayer(p);
+  for (const g of demoGames) await storage.saveGame(g);
+  toast('Загружены демо-данные: 5 игроков и 12 партий', '✨');
+  renderAll();
+}
+
+async function clearDemoData() {
+  const ok = await askConfirm('Удалить демо-данные?', 'Все игроки и партии с пометкой демо будут удалены. Ваши личные записи сохранятся.');
+  if (!ok) return;
+  const demoGames = state.games.filter(g => g.isDemo);
+  const demoPlayers = state.players.filter(p => p.isDemo);
+  for (const g of demoGames) await storage.deleteGame(g.id);
+  for (const p of demoPlayers) await storage.deletePlayer(p.id);
+  if (state.currentPlayerId && demoPlayers.some(p => p.id === state.currentPlayerId)) {
+    logout();
   }
+  toast('Демо-данные очищены', '🗑');
+  renderAll();
+}
 
-  function hslToHex(h, s, l) {
-    s /= 100; l /= 100;
-    const k = n => (n + h / 30) % 12;
-    const a = s * Math.min(l, 1 - l);
-    const f = n => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
-    const toHex = x => Math.round(255 * x).toString(16).padStart(2, '0');
-    return `#${toHex(f(0))}${toHex(f(8))}${toHex(f(4))}`;
-  }
+/* =====================================================================
+   CANVAS CHARTS WITH HOVER TOOLTIPS
+   ===================================================================== */
+const chartHotspots = {};
 
-  function makeBrightColor(hueSeed) {
-    const h = hueSeed !== undefined ? hueSeed : Math.random() * 360;
-    return {
-      fill: hslToHex(h, 88, 52),
-      stroke: hslToHex(h, 85, 38)
-    };
-  }
+function attachChartTooltip(canvasId) {
+  const canvas = document.getElementById(canvasId);
+  const tip = document.getElementById('chartTooltip');
+  canvas.addEventListener('mousemove', e => {
+    const rect = canvas.getBoundingClientRect();
+    const mx = e.clientX - rect.left;
+    const my = e.clientY - rect.top;
+    const spots = chartHotspots[canvasId] || [];
+    let best = null, minD = 26;
+    for (const s of spots) {
+      const d = Math.hypot(mx - s.x, my - s.y);
+      if (d < minD) { minD = d; best = s; }
+    }
+    if (best) {
+      tip.innerHTML = best.html;
+      tip.classList.remove('hidden');
+      tip.style.left = Math.min(window.innerWidth - 180, e.clientX + 12) + 'px';
+      tip.style.top = (e.clientY - 38) + 'px';
+    } else {
+      tip.classList.add('hidden');
+    }
+  });
+  canvas.addEventListener('mouseleave', () => tip.classList.add('hidden'));
+}
 
-  function clamp(v, min, max) {
-    return v < min ? min : (v > max ? max : v);
-  }
-
-  function formatTime(sec) {
-    const s = Math.max(0, Math.floor(sec));
-    const m = Math.floor(s / 60);
-    const r = s % 60;
-    return `${m}:${String(r).padStart(2, '0')}`;
-  }
-
-  /* =========================================================================
-     SOUND ENGINE (Web Audio API - zero external files)
-     ========================================================================= */
-  class SoundFX {
-    constructor() {
-      this.ctx = null;
-      this.enabled = true;
-    }
-    unlock() {
-      if (!this.ctx) {
-        try {
-          const AC = window.AudioContext || window.webkitAudioContext;
-          this.ctx = new AC();
-        } catch (e) {}
-      } else if (this.ctx.state === 'suspended') {
-        this.ctx.resume().catch(() => {});
-      }
-    }
-    playPellet() {
-      if (!this.enabled || !this.ctx) return;
-      const now = this.ctx.currentTime;
-      const osc = this.ctx.createOscillator();
-      const gain = this.ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(520 + Math.random() * 140, now);
-      osc.frequency.exponentialRampToValueAtTime(840, now + 0.045);
-      gain.gain.setValueAtTime(0.032, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
-      osc.connect(gain); gain.connect(this.ctx.destination);
-      osc.start(now); osc.stop(now + 0.055);
-    }
-    playGulp() {
-      if (!this.enabled || !this.ctx) return;
-      const now = this.ctx.currentTime;
-      const osc = this.ctx.createOscillator();
-      const gain = this.ctx.createGain();
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(220, now);
-      osc.frequency.exponentialRampToValueAtTime(95, now + 0.14);
-      gain.gain.setValueAtTime(0.09, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
-      osc.connect(gain); gain.connect(this.ctx.destination);
-      osc.start(now); osc.stop(now + 0.16);
-    }
-    playSplit() {
-      if (!this.enabled || !this.ctx) return;
-      const now = this.ctx.currentTime;
-      const osc = this.ctx.createOscillator();
-      const gain = this.ctx.createGain();
-      osc.type = 'sawtooth';
-      osc.frequency.setValueAtTime(420, now);
-      osc.frequency.exponentialRampToValueAtTime(140, now + 0.11);
-      gain.gain.setValueAtTime(0.04, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
-      osc.connect(gain); gain.connect(this.ctx.destination);
-      osc.start(now); osc.stop(now + 0.13);
-    }
-    playEject() {
-      if (!this.enabled || !this.ctx) return;
-      const now = this.ctx.currentTime;
-      const osc = this.ctx.createOscillator();
-      const gain = this.ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(340, now);
-      osc.frequency.exponentialRampToValueAtTime(190, now + 0.06);
-      gain.gain.setValueAtTime(0.045, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
-      osc.connect(gain); gain.connect(this.ctx.destination);
-      osc.start(now); osc.stop(now + 0.07);
-    }
-    playVirusPop() {
-      if (!this.enabled || !this.ctx) return;
-      const now = this.ctx.currentTime;
-      [260, 180, 120].forEach((f, i) => {
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = 'square';
-        osc.frequency.setValueAtTime(f, now + i * 0.03);
-        osc.frequency.exponentialRampToValueAtTime(60, now + i * 0.03 + 0.12);
-        gain.gain.setValueAtTime(0.055, now + i * 0.03);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.03 + 0.13);
-        osc.connect(gain); gain.connect(this.ctx.destination);
-        osc.start(now + i * 0.03); osc.stop(now + i * 0.03 + 0.14);
-      });
-    }
-  }
-  const sfx = new SoundFX();
-
-  /* =========================================================================
-     STATE & SETTINGS
-     ========================================================================= */
-  const canvas = document.getElementById('gameCanvas');
+function drawClubChart() {
+  const canvas = document.getElementById('clubChartCanvas');
+  if (!canvas || !canvas.parentElement) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = canvas.parentElement.clientWidth || 500;
+  const h = canvas.parentElement.clientHeight || 240;
+  canvas.width = w * dpr;
+  canvas.height = h * dpr;
   const ctx = canvas.getContext('2d');
-  const mmCanvas = document.getElementById('minimapCanvas');
-  const mmCtx = mmCanvas.getContext('2d');
-  const pieCanvas = document.getElementById('teamPieCanvas');
-  const pieCtx = pieCanvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  chartHotspots.clubChartCanvas = [];
 
-  const opts = {
-    dark: false,
-    grid: true,
-    showMass: false,
-    noNames: false,
-    noColors: false,
-    sound: true
-  };
+  const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+  const gridCol = isLight ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.08)';
+  const txtCol = isLight ? '#566860' : '#93a39b';
 
-  try {
-    const savedOpts = JSON.parse(localStorage.getItem(STORAGE_OPTS));
-    if (savedOpts) Object.assign(opts, savedOpts);
-  } catch (e) {}
+  const padL = 44, padR = 20, padT = 20, padB = 34;
+  const cw = w - padL - padR, ch = h - padT - padB;
 
-  let mode = 'ffa'; // ffa | teams | experimental
-  let appState = 'menu'; // menu | playing | spectate | dead
-  let paused = false;
-
-  let playerOwner = null;
-  let owners = [];
-  let cells = [];
-  let pellets = [];
-  let ejected = [];
-  let viruses = [];
-  let mothers = [];
-
-  let nextId = 1;
-  let timeElapsed = 0;
-  let wHeld = false;
-  let ejectTimer = 0;
-
-  let camera = { x: WORLD_SIZE / 2, y: WORLD_SIZE / 2, zoom: 0.75 };
-  let pointer = { x: window.innerWidth / 2, y: window.innerHeight / 2, active: false };
-  let spectateTargetId = null;
-
-  let stats = {
-    maxMass: 0,
-    playTime: 0,
-    kills: 0,
-    bestRank: 999,
-    record: parseInt(localStorage.getItem(STORAGE_BEST) || '0', 10)
-  };
-
-  /* =========================================================================
-     RESIZE
-     ========================================================================= */
-  let viewW = window.innerWidth;
-  let viewH = window.innerHeight;
-
-  function resize() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    viewW = window.innerWidth;
-    viewH = window.innerHeight;
-    canvas.width = Math.floor(viewW * dpr);
-    canvas.height = Math.floor(viewH * dpr);
-    canvas.style.width = viewW + 'px';
-    canvas.style.height = viewH + 'px';
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  }
-  window.addEventListener('resize', resize);
-  resize();
-
-  /* =========================================================================
-     ENTITY CREATION
-     ========================================================================= */
-  function createPellet(x, y, mass, color) {
-    const c = color || makeBrightColor().fill;
-    const m = mass || (1 + Math.floor(Math.random() * 3));
-    return {
-      id: nextId++,
-      x: x !== undefined ? x : Math.random() * (WORLD_SIZE - 80) + 40,
-      y: y !== undefined ? y : Math.random() * (WORLD_SIZE - 80) + 40,
-      mass: m,
-      r: massToRadius(m) * 1.15,
-      color: c
-    };
-  }
-
-  function createVirus(x, y, vx = 0, vy = 0) {
-    return {
-      id: nextId++,
-      x: x !== undefined ? x : Math.random() * (WORLD_SIZE - 400) + 200,
-      y: y !== undefined ? y : Math.random() * (WORLD_SIZE - 400) + 200,
-      mass: VIRUS_BASE_MASS,
-      r: massToRadius(VIRUS_BASE_MASS),
-      vx,
-      vy,
-      feedAngle: 0
-    };
-  }
-
-  function createMother(x, y) {
-    return {
-      id: nextId++,
-      x: x !== undefined ? x : Math.random() * (WORLD_SIZE - 800) + 400,
-      y: y !== undefined ? y : Math.random() * (WORLD_SIZE - 800) + 400,
-      mass: MOTHER_BASE_MASS,
-      r: massToRadius(MOTHER_BASE_MASS),
-      spawnTimer: 0.4 + Math.random() * 0.6
-    };
-  }
-
-  function createCell(owner, x, y, mass, boostVx = 0, boostVy = 0) {
-    const c = {
-      id: nextId++,
-      ownerId: owner.id,
-      name: owner.name,
-      team: owner.team,
-      fill: owner.color.fill,
-      stroke: owner.color.stroke,
-      x: clamp(x, 30, WORLD_SIZE - 30),
-      y: clamp(y, 30, WORLD_SIZE - 30),
-      mass: Math.max(10, mass),
-      r: massToRadius(Math.max(10, mass)),
-      boostVx,
-      boostVy,
-      mergeTimer: 0,
-      isPlayer: owner.isPlayer
-    };
-    cells.push(c);
-    return c;
-  }
-
-  function pickBalancedTeam() {
-    const counts = { red: 0, green: 0, blue: 0 };
-    owners.forEach(o => { if (o.team && counts[o.team] !== undefined) counts[o.team]++; });
-    let minK = 'red';
-    for (const k of TEAM_KEYS) {
-      if (counts[k] < counts[minK]) minK = k;
+  if (state.clubChartMode === 'points') {
+    const top5 = getRankedPlayers('all', 'all').slice(0, 5);
+    if (top5.length === 0) return;
+    const maxV = Math.max(10, ...top5.map(r => r.points));
+    ctx.strokeStyle = gridCol;
+    for (let i = 0; i <= 4; i++) {
+      const y = padT + (ch / 4) * i;
+      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
+      ctx.fillStyle = txtCol; ctx.font = '11px Inter'; ctx.textAlign = 'right';
+      ctx.fillText(Math.round(maxV * (1 - i / 4)), padL - 8, y + 4);
     }
-    return minK;
-  }
+    const barW = Math.min(54, cw / top5.length - 18);
+    top5.forEach((r, idx) => {
+      const cx = padL + (cw / top5.length) * (idx + 0.5);
+      const bh = (r.points / maxV) * ch;
+      const y = padT + ch - bh;
+      ctx.fillStyle = r.player.color || '#10b981';
+      ctx.beginPath();
+      ctx.roundRect(cx - barW / 2, y, barW, Math.max(2, bh), [8, 8, 2, 2]);
+      ctx.fill();
 
-  function spawnSafePosition(radius = 25) {
-    for (let attempt = 0; attempt < 18; attempt++) {
-      const x = Math.random() * (WORLD_SIZE - 300) + 150;
-      const y = Math.random() * (WORLD_SIZE - 300) + 150;
-      let safe = true;
-      for (const c of cells) {
-        if (Math.hypot(c.x - x, c.y - y) < c.r + radius + 120) {
-          safe = false; break;
-        }
-      }
-      if (safe) return { x, y };
-    }
-    return {
-      x: Math.random() * (WORLD_SIZE - 300) + 150,
-      y: Math.random() * (WORLD_SIZE - 300) + 150
-    };
-  }
-
-  function createOwner(name, isPlayer = false) {
-    const team = mode === 'teams' ? pickBalancedTeam() : null;
-    const color = team ? TEAM_COLORS[team] : makeBrightColor();
-    const o = {
-      id: nextId++,
-      name: (name || '').trim() || (isPlayer ? 'Игрок' : BOT_NAMES[Math.floor(Math.random() * BOT_NAMES.length)]),
-      isPlayer,
-      team,
-      color,
-      targetX: WORLD_SIZE / 2,
-      targetY: WORLD_SIZE / 2,
-      aiTimer: 0,
-      aiSplitCd: 3 + Math.random() * 4
-    };
-    owners.push(o);
-    const pos = spawnSafePosition(massToRadius(START_MASS));
-    const startM = isPlayer ? START_MASS : (START_MASS + Math.random() * 55);
-    createCell(o, pos.x, pos.y, startM);
-    return o;
-  }
-
-  function initWorld() {
-    owners = [];
-    cells = [];
-    pellets = [];
-    ejected = [];
-    viruses = [];
-    mothers = [];
-    playerOwner = null;
-    spectateTargetId = null;
-
-    for (let i = 0; i < TARGET_PELLETS; i++) pellets.push(createPellet());
-    for (let i = 0; i < TARGET_VIRUSES; i++) viruses.push(createVirus());
-    if (mode === 'experimental') {
-      for (let i = 0; i < TARGET_MOTHERS; i++) mothers.push(createMother());
-    }
-    for (let i = 0; i < TARGET_BOTS; i++) {
-      createOwner(BOT_NAMES[i % BOT_NAMES.length], false);
-    }
-  }
-
-  function getOwnerCells(ownerId) {
-    return cells.filter(c => c.ownerId === ownerId);
-  }
-
-  function getOwnerTotalMass(ownerId) {
-    let sum = 0;
-    for (let i = 0; i < cells.length; i++) {
-      if (cells[i].ownerId === ownerId) sum += cells[i].mass;
-    }
-    return sum;
-  }
-
-  /* =========================================================================
-     ACTIONS: SPLIT, EJECT, VIRUS POP
-     ========================================================================= */
-  function splitOwner(owner) {
-    const owned = getOwnerCells(owner.id);
-    if (owned.length === 0 || owned.length >= MAX_CELLS_PER_OWNER) return false;
-    let didSplit = false;
-    const sorted = owned.slice().sort((a, b) => b.mass - a.mass);
-
-    for (const c of sorted) {
-      if (getOwnerCells(owner.id).length >= MAX_CELLS_PER_OWNER) break;
-      if (c.mass < SPLIT_MIN_MASS) continue;
-
-      const half = c.mass * 0.5;
-      c.mass = half;
-      c.r = massToRadius(half);
-      const mergeTime = Math.min(35, 13 + half * 0.018);
-      c.mergeTimer = mergeTime;
-
-      let dx = owner.targetX - c.x;
-      let dy = owner.targetY - c.y;
-      const dist = Math.hypot(dx, dy);
-      if (dist < 1) { dx = 1; dy = 0; } else { dx /= dist; dy /= dist; }
-
-      const speedBoost = 760 + Math.min(260, c.r * 3.8);
-      const nc = createCell(owner, c.x + dx * (c.r * 1.15), c.y + dy * (c.r * 1.15), half, dx * speedBoost, dy * speedBoost);
-      nc.mergeTimer = mergeTime;
-      didSplit = true;
-    }
-    if (didSplit && owner.isPlayer) sfx.playSplit();
-    return didSplit;
-  }
-
-  function ejectOwner(owner) {
-    const owned = getOwnerCells(owner.id);
-    let didEject = false;
-    for (const c of owned) {
-      if (c.mass < EJECT_MIN_MASS) continue;
-      c.mass -= EJECT_COST;
-      c.r = massToRadius(c.mass);
-
-      let dx = owner.targetX - c.x;
-      let dy = owner.targetY - c.y;
-      const dist = Math.hypot(dx, dy);
-      if (dist < 1) { dx = 1; dy = 0; } else { dx /= dist; dy /= dist; }
-
-      const spread = (Math.random() - 0.5) * 0.08;
-      const ang = Math.atan2(dy, dx) + spread;
-      const ex = Math.cos(ang), ey = Math.sin(ang);
-      const speed = 720;
-
-      ejected.push({
-        id: nextId++,
-        x: clamp(c.x + ex * (c.r + 6), 12, WORLD_SIZE - 12),
-        y: clamp(c.y + ey * (c.r + 6), 12, WORLD_SIZE - 12),
-        vx: ex * speed,
-        vy: ey * speed,
-        mass: EJECT_PELLET_MASS,
-        r: massToRadius(EJECT_PELLET_MASS),
-        fill: c.fill,
-        stroke: c.stroke
+      ctx.fillStyle = txtCol; ctx.font = 'bold 11px Inter'; ctx.textAlign = 'center';
+      ctx.fillText(r.player.name.slice(0, 9), cx, h - 12);
+      ctx.fillStyle = isLight ? '#101815' : '#f3f6f4';
+      ctx.fillText(r.points, cx, Math.max(12, y - 6));
+      chartHotspots.clubChartCanvas.push({
+        x: cx, y: y + bh / 2,
+        html: `<b>${esc(r.player.name)}</b><br>Очки: ${r.points} · Побед: ${r.wins}`
       });
-      didEject = true;
+    });
+  } else {
+    // Games by week (last 6 weeks)
+    const buckets = [];
+    const now = Date.now();
+    for (let i = 5; i >= 0; i--) {
+      const label = i === 0 ? 'Эта нед.' : `-${i} нед.`;
+      buckets.push({ label, count: 0 });
     }
-    if (didEject && owner.isPlayer) sfx.playEject();
-  }
-
-  function popCellByVirus(cell, owner) {
-    if (owner && owner.isPlayer) sfx.playVirusPop();
-    const owned = getOwnerCells(cell.ownerId);
-    const maxNew = MAX_CELLS_PER_OWNER - owned.length;
-    if (maxNew <= 0) return;
-
-    const pieces = Math.min(maxNew, Math.max(2, Math.floor(cell.mass / 24)));
-    const bigKeep = cell.mass * 0.36;
-    const pieceMass = Math.max(12, (cell.mass - bigKeep) / pieces);
-
-    cell.mass = bigKeep;
-    cell.r = massToRadius(bigKeep);
-    cell.mergeTimer = Math.min(35, 13 + bigKeep * 0.018);
-
-    const oObj = owner || owners.find(o => o.id === cell.ownerId);
-    if (!oObj) return;
-
-    for (let i = 0; i < pieces; i++) {
-      const ang = (i / pieces) * Math.PI * 2 + (Math.random() - 0.5) * 0.25;
-      const boost = 500 + Math.random() * 240;
-      const nc = createCell(oObj, cell.x + Math.cos(ang) * cell.r * 0.9, cell.y + Math.sin(ang) * cell.r * 0.9, pieceMass, Math.cos(ang) * boost, Math.sin(ang) * boost);
-      nc.mergeTimer = Math.min(35, 13 + pieceMass * 0.018);
+    state.games.forEach(g => {
+      const dt = new Date(g.date + 'T12:00:00').getTime();
+      const diffWeeks = Math.floor((now - dt) / (7 * 86400000));
+      if (diffWeeks >= 0 && diffWeeks < 6) buckets[5 - diffWeeks].count++;
+    });
+    const maxV = Math.max(4, ...buckets.map(b => b.count));
+    ctx.strokeStyle = gridCol;
+    for (let i = 0; i <= 4; i++) {
+      const y = padT + (ch / 4) * i;
+      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
+      ctx.fillStyle = txtCol; ctx.font = '11px Inter'; ctx.textAlign = 'right';
+      ctx.fillText(Math.round(maxV * (1 - i / 4)), padL - 8, y + 4);
     }
-  }
-
-  /* =========================================================================
-     SMART AI BOTS
-     ========================================================================= */
-  function updateBotAI(owner, dt) {
-    const owned = getOwnerCells(owner.id);
-    if (owned.length === 0) return;
-
-    owner.aiTimer -= dt;
-    owner.aiSplitCd -= dt;
-    if (owner.aiTimer > 0) return;
-    owner.aiTimer = 0.18 + Math.random() * 0.16;
-
-    // Weighted center
-    let cx = 0, cy = 0, totalM = 0, largest = owned[0];
-    for (const c of owned) {
-      cx += c.x * c.mass; cy += c.y * c.mass; totalM += c.mass;
-      if (c.mass > largest.mass) largest = c;
-    }
-    cx /= totalM; cy /= totalM;
-
-    let steerX = 0, steerY = 0;
-    let threatened = false;
-    let huntTarget = null, huntDist = 560;
-
-    // Check nearby cells (threats & prey)
-    for (const other of cells) {
-      if (other.ownerId === owner.id) continue;
-      if (mode === 'teams' && other.team === owner.team) continue;
-
-      const dx = other.x - cx;
-      const dy = other.y - cy;
-      const d = Math.hypot(dx, dy);
-      if (d < 1 || d > 650) continue;
-
-      if (other.mass >= largest.mass * 1.15 && d < 360 + other.r) {
-        const w = (1 - d / (360 + other.r)) * 3.4;
-        steerX -= (dx / d) * w;
-        steerY -= (dy / d) * w;
-        threatened = true;
-      } else if (largest.mass >= other.mass * 1.22 && d < huntDist) {
-        huntDist = d;
-        huntTarget = other;
-      }
-    }
-
-    // Steer around viruses when big
-    if (largest.mass >= VIRUS_BASE_MASS * 1.12) {
-      for (const v of viruses) {
-        const dx = v.x - cx, dy = v.y - cy;
-        const d = Math.hypot(dx, dy);
-        if (d < largest.r + v.r + 120 && d > 1) {
-          steerX -= (dx / d) * 2.2;
-          steerY -= (dy / d) * 2.2;
-        }
-      }
-    }
-
-    // Avoid arena borders strongly
-    const margin = 260;
-    if (cx < margin) steerX += (margin - cx) / margin * 2.8;
-    if (cx > WORLD_SIZE - margin) steerX -= (cx - (WORLD_SIZE - margin)) / margin * 2.8;
-    if (cy < margin) steerY += (margin - cy) / margin * 2.8;
-    if (cy > WORLD_SIZE - margin) steerY -= (cy - (WORLD_SIZE - margin)) / margin * 2.8;
-
-    if (!threatened && huntTarget) {
-      const dx = huntTarget.x - cx, dy = huntTarget.y - cy;
-      const d = Math.hypot(dx, dy);
-      if (d > 1) {
-        steerX += (dx / d) * 2.2;
-        steerY += (dy / d) * 2.2;
-      }
-      // Tactical split-kill
-      if (
-        owner.aiSplitCd <= 0 &&
-        owned.length < 4 &&
-        largest.mass >= huntTarget.mass * 2.55 &&
-        largest.mass >= 80 &&
-        d < largest.r + 240 &&
-        d > largest.r + 40
-      ) {
-        owner.targetX = huntTarget.x;
-        owner.targetY = huntTarget.y;
-        if (splitOwner(owner)) owner.aiSplitCd = 6 + Math.random() * 6;
-        return;
-      }
-    } else if (!threatened) {
-      // Seek nearest food pellet or ejected mass
-      let bestP = null, bestD = 360;
-      for (let i = 0; i < pellets.length; i += 2) {
-        const p = pellets[i];
-        const d = Math.hypot(p.x - cx, p.y - cy);
-        if (d < bestD) { bestD = d; bestP = p; }
-      }
-      if (bestP) {
-        const dx = bestP.x - cx, dy = bestP.y - cy;
-        const d = Math.hypot(dx, dy);
-        if (d > 1) {
-          steerX += (dx / d) * 1.4;
-          steerY += (dy / d) * 1.4;
-        }
-      }
-    }
-
-    if (Math.hypot(steerX, steerY) < 0.05) {
-      const a = Math.random() * Math.PI * 2;
-      steerX = Math.cos(a);
-      steerY = Math.sin(a);
-    }
-
-    owner.targetX = clamp(cx + steerX * 320, 0, WORLD_SIZE);
-    owner.targetY = clamp(cy + steerY * 320, 0, WORLD_SIZE);
-  }
-
-  /* =========================================================================
-     PHYSICS & GAME LOOP
-     ========================================================================= */
-  function update(dt) {
-    if (paused) return;
-    timeElapsed += dt;
-
-    // Continuous eject while holding W
-    if (appState === 'playing' && wHeld && playerOwner) {
-      ejectTimer -= dt;
-      if (ejectTimer <= 0) {
-        ejectOwner(playerOwner);
-        ejectTimer = EJECT_INTERVAL;
-      }
-    }
-
-    // Update player target from pointer
-    if (appState === 'playing' && playerOwner) {
-      const worldX = camera.x + (pointer.x - viewW / 2) / camera.zoom;
-      const worldY = camera.y + (pointer.y - viewH / 2) / camera.zoom;
-      playerOwner.targetX = worldX;
-      playerOwner.targetY = worldY;
-      stats.playTime += dt;
-    }
-
-    // Update AI bots
-    for (const o of owners) {
-      if (!o.isPlayer) updateBotAI(o, dt);
-    }
-
-    // Move cells
-    const ownerMap = new Map();
-    for (const o of owners) ownerMap.set(o.id, o);
-
-    for (const c of cells) {
-      const o = ownerMap.get(c.ownerId);
-      if (!o) continue;
-
-      if (c.mergeTimer > 0) c.mergeTimer = Math.max(0, c.mergeTimer - dt);
-
-      // Gentle mass decay above 30
-      if (c.mass > 30) {
-        const rate = c.mass > 1000 ? 0.0028 : 0.002;
-        c.mass = Math.max(30, c.mass - c.mass * rate * dt);
-        c.r = massToRadius(c.mass);
-      }
-
-      // Cursor movement
-      const dx = o.targetX - c.x;
-      const dy = o.targetY - c.y;
-      const dist = Math.hypot(dx, dy);
-      const speed = 620 * Math.pow(c.mass, -0.30);
-      if (dist > 1) {
-        const throttle = Math.min(1, dist / 45);
-        c.x += (dx / dist) * speed * throttle * dt;
-        c.y += (dy / dist) * speed * throttle * dt;
-      }
-
-      // Decaying boost velocity (split / virus pop)
-      if (Math.abs(c.boostVx) > 1 || Math.abs(c.boostVy) > 1) {
-        c.x += c.boostVx * dt;
-        c.y += c.boostVy * dt;
-        const decay = Math.pow(0.035, dt);
-        c.boostVx *= decay;
-        c.boostVy *= decay;
-      }
-
-      // Clamp to arena borders
-      c.x = clamp(c.x, c.r, WORLD_SIZE - c.r);
-      c.y = clamp(c.y, c.r, WORLD_SIZE - c.r);
-    }
-
-    // Same-owner & Same-team collision push / merge
-    for (let i = 0; i < cells.length; i++) {
-      const a = cells[i];
-      for (let j = i + 1; j < cells.length; j++) {
-        const b = cells[j];
-        const sameOwner = a.ownerId === b.ownerId;
-        const sameTeam = mode === 'teams' && a.team && a.team === b.team;
-        if (!sameOwner && !sameTeam) continue;
-
-        const dx = b.x - a.x;
-        const dy = b.y - a.y;
-        const dist = Math.hypot(dx, dy);
-        const minDist = a.r + b.r;
-        if (dist >= minDist || dist === 0) continue;
-
-        // Push apart if different owners (teams) or merge cooldown active
-        if (!sameOwner || a.mergeTimer > 0 || b.mergeTimer > 0) {
-          const overlap = (minDist - dist) * 0.5;
-          const nx = dx / dist, ny = dy / dist;
-          const tot = a.mass + b.mass;
-          const ra = b.mass / tot, rb = a.mass / tot;
-          a.x = clamp(a.x - nx * overlap * ra, a.r, WORLD_SIZE - a.r);
-          a.y = clamp(a.y - ny * overlap * ra, a.r, WORLD_SIZE - a.r);
-          b.x = clamp(b.x + nx * overlap * rb, b.r, WORLD_SIZE - b.r);
-          b.y = clamp(b.y + ny * overlap * rb, b.r, WORLD_SIZE - b.r);
-        }
-      }
-    }
-
-    // Eating food pellets
-    for (let i = pellets.length - 1; i >= 0; i--) {
-      const p = pellets[i];
-      for (let j = 0; j < cells.length; j++) {
-        const c = cells[j];
-        const d = Math.hypot(c.x - p.x, c.y - p.y);
-        if (d < c.r + p.r * 0.3) {
-          c.mass += p.mass;
-          c.r = massToRadius(c.mass);
-          if (c.isPlayer) sfx.playPellet();
-          pellets.splice(i, 1);
-          break;
-        }
-      }
-    }
-
-    // Move & eat ejected mass
-    for (let i = ejected.length - 1; i >= 0; i--) {
-      const e = ejected[i];
-      e.x += e.vx * dt;
-      e.y += e.vy * dt;
-      const decay = Math.pow(0.05, dt);
-      e.vx *= decay;
-      e.vy *= decay;
-      e.x = clamp(e.x, e.r, WORLD_SIZE - e.r);
-      e.y = clamp(e.y, e.r, WORLD_SIZE - e.r);
-
-      // Feed viruses
-      let eaten = false;
-      for (let k = 0; k < viruses.length; k++) {
-        const v = viruses[k];
-        if (Math.hypot(e.x - v.x, e.y - v.y) < v.r + e.r * 0.5) {
-          v.mass += e.mass;
-          v.r = massToRadius(v.mass);
-          v.feedAngle = Math.atan2(e.vy, e.vx);
-          if (v.mass >= VIRUS_POP_MASS) {
-            v.mass = VIRUS_BASE_MASS;
-            v.r = massToRadius(VIRUS_BASE_MASS);
-            const launchSpeed = 680;
-            viruses.push(createVirus(
-              v.x + Math.cos(v.feedAngle) * (v.r * 1.4),
-              v.y + Math.sin(v.feedAngle) * (v.r * 1.4),
-              Math.cos(v.feedAngle) * launchSpeed,
-              Math.sin(v.feedAngle) * launchSpeed
-            ));
-          }
-          ejected.splice(i, 1);
-          eaten = true;
-          break;
-        }
-      }
-      if (eaten) continue;
-
-      // Eaten by cells
-      for (let j = 0; j < cells.length; j++) {
-        const c = cells[j];
-        if (Math.hypot(c.x - e.x, c.y - e.y) < c.r - e.r * 0.25 && c.mass > e.mass * 1.15) {
-          c.mass += e.mass;
-          c.r = massToRadius(c.mass);
-          if (c.isPlayer) sfx.playPellet();
-          ejected.splice(i, 1);
-          break;
-        }
-      }
-    }
-
-    // Move launched viruses
-    for (const v of viruses) {
-      if (Math.abs(v.vx) > 1 || Math.abs(v.vy) > 1) {
-        v.x += v.vx * dt;
-        v.y += v.vy * dt;
-        const decay = Math.pow(0.08, dt);
-        v.vx *= decay;
-        v.vy *= decay;
-        v.x = clamp(v.x, v.r, WORLD_SIZE - v.r);
-        v.y = clamp(v.y, v.r, WORLD_SIZE - v.r);
-      }
-    }
-
-    // Experimental Mode: Mother Cells
-    if (mode === 'experimental') {
-      for (const m of mothers) {
-        m.spawnTimer -= dt;
-        if (m.spawnTimer <= 0 && pellets.length < TARGET_PELLETS + 120) {
-          m.spawnTimer = 0.45;
-          const a = Math.random() * Math.PI * 2;
-          const d = m.r + 12 + Math.random() * 28;
-          pellets.push(createPellet(
-            clamp(m.x + Math.cos(a) * d, 20, WORLD_SIZE - 20),
-            clamp(m.y + Math.sin(a) * d, 20, WORLD_SIZE - 20),
-            1, '#d9534f'
-          ));
-        }
-      }
-    }
-
-    // Cell eats Cell / Cell merges own cell
-    const toRemove = new Set();
-    for (let i = 0; i < cells.length; i++) {
-      const a = cells[i];
-      if (toRemove.has(a.id)) continue;
-      for (let j = 0; j < cells.length; j++) {
-        if (i === j) continue;
-        const b = cells[j];
-        if (toRemove.has(b.id)) continue;
-
-        const sameOwner = a.ownerId === b.ownerId;
-        if (sameOwner) {
-          if (a.mergeTimer <= 0 && b.mergeTimer <= 0 && a.mass >= b.mass) {
-            const d = Math.hypot(a.x - b.x, a.y - b.y);
-            if (d < a.r - b.r * 0.25) {
-              a.mass += b.mass;
-              a.r = massToRadius(a.mass);
-              toRemove.add(b.id);
-            }
-          }
-          continue;
-        }
-
-        if (mode === 'teams' && a.team && a.team === b.team) continue;
-        if (a.mass < b.mass * 1.15) continue;
-
-        const d = Math.hypot(a.x - b.x, a.y - b.y);
-        if (d < a.r - b.r * 0.35) {
-          a.mass += b.mass;
-          a.r = massToRadius(a.mass);
-          if (a.isPlayer) {
-            stats.kills++;
-            sfx.playGulp();
-          }
-          toRemove.add(b.id);
-        }
-      }
-    }
-
-    // Mother Cells eat small cells or get eaten
-    if (mode === 'experimental') {
-      for (let k = mothers.length - 1; k >= 0; k--) {
-        const m = mothers[k];
-        for (const c of cells) {
-          if (toRemove.has(c.id)) continue;
-          const d = Math.hypot(c.x - m.x, c.y - m.y);
-          if (c.mass >= m.mass * 1.15 && d < c.r - m.r * 0.3) {
-            c.mass += m.mass;
-            c.r = massToRadius(c.mass);
-            if (c.isPlayer) sfx.playGulp();
-            mothers.splice(k, 1);
-            break;
-          } else if (m.mass >= c.mass * 1.15 && d < m.r - c.r * 0.35) {
-            m.mass = Math.min(260, m.mass + c.mass * 0.35);
-            m.r = massToRadius(m.mass);
-            toRemove.add(c.id);
-          }
-        }
-      }
-      while (mothers.length < TARGET_MOTHERS) mothers.push(createMother());
-    }
-
-    // Virus pop check
-    for (let k = viruses.length - 1; k >= 0; k--) {
-      const v = viruses[k];
-      for (const c of cells) {
-        if (toRemove.has(c.id)) continue;
-        if (c.mass < v.mass * 1.15) continue;
-        const d = Math.hypot(c.x - v.x, c.y - v.y);
-        if (d < c.r - v.r * 0.3) {
-          c.mass += v.mass;
-          c.r = massToRadius(c.mass);
-          const ownerObj = ownerMap.get(c.ownerId);
-          popCellByVirus(c, ownerObj);
-          viruses.splice(k, 1);
-          break;
-        }
-      }
-    }
-
-    if (toRemove.size > 0) {
-      cells = cells.filter(c => !toRemove.has(c.id));
-    }
-
-    // Respawn food & viruses
-    while (pellets.length < TARGET_PELLETS) pellets.push(createPellet());
-    while (viruses.length < TARGET_VIRUSES) viruses.push(createVirus());
-
-    // Respawn eliminated bots & check player death
-    let botCount = 0;
-    for (let i = owners.length - 1; i >= 0; i--) {
-      const o = owners[i];
-      const hasCells = cells.some(c => c.ownerId === o.id);
-      if (!o.isPlayer) {
-        if (!hasCells) {
-          owners.splice(i, 1);
-        } else {
-          botCount++;
-        }
-      }
-    }
-    while (botCount < TARGET_BOTS) {
-      createOwner(BOT_NAMES[Math.floor(Math.random() * BOT_NAMES.length)], false);
-      botCount++;
-    }
-
-    // Player stats & death check
-    const leaderboard = computeLeaderboard();
-    if (appState === 'playing' && playerOwner) {
-      const pCells = getOwnerCells(playerOwner.id);
-      if (pCells.length === 0) {
-        appState = 'dead';
-        showDeathModal();
-      } else {
-        const tot = getOwnerTotalMass(playerOwner.id);
-        if (tot > stats.maxMass) stats.maxMass = Math.round(tot);
-        if (stats.maxMass > stats.record) {
-          stats.record = stats.maxMass;
-          localStorage.setItem(STORAGE_BEST, String(stats.record));
-        }
-        const rankIdx = leaderboard.findIndex(r => r.id === playerOwner.id);
-        if (rankIdx >= 0 && rankIdx + 1 < stats.bestRank) {
-          stats.bestRank = rankIdx + 1;
-        }
-      }
-    }
-
-    updateCamera(dt, leaderboard);
-    updateHUD(leaderboard);
-  }
-
-  function computeLeaderboard() {
-    const map = new Map();
-    for (const o of owners) {
-      map.set(o.id, { id: o.id, name: o.name, team: o.team, isPlayer: o.isPlayer, mass: 0 });
-    }
-    for (const c of cells) {
-      const entry = map.get(c.ownerId);
-      if (entry) entry.mass += c.mass;
-    }
-    return Array.from(map.values())
-      .filter(e => e.mass > 0)
-      .sort((a, b) => b.mass - a.mass);
-  }
-
-  function updateCamera(dt, leaderboard) {
-    let tx = camera.x, ty = camera.y, targetZoom = camera.zoom;
-
-    if (appState === 'playing' && playerOwner) {
-      const owned = getOwnerCells(playerOwner.id);
-      if (owned.length > 0) {
-        let sx = 0, sy = 0, tot = 0;
-        let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
-        for (const c of owned) {
-          sx += c.x * c.mass; sy += c.y * c.mass; tot += c.mass;
-          minX = Math.min(minX, c.x - c.r); maxX = Math.max(maxX, c.x + c.r);
-          minY = Math.min(minY, c.y - c.r); maxY = Math.max(maxY, c.y + c.r);
-        }
-        tx = sx / tot; ty = sy / tot;
-        const spread = Math.max(maxX - minX, maxY - minY);
-        const massZoom = 1.05 / Math.pow(tot / START_MASS, 0.22);
-        const spreadZoom = spread > 200 ? (Math.min(viewW, viewH) * 0.65) / spread : 1.15;
-        targetZoom = clamp(Math.min(massZoom, spreadZoom), 0.22, 1.15);
-      }
-    } else if (leaderboard.length > 0) {
-      // Spectate / live background menu follows leader
-      const leaderId = (appState === 'spectate' && spectateTargetId && getOwnerCells(spectateTargetId).length > 0)
-        ? spectateTargetId
-        : leaderboard[0].id;
-      spectateTargetId = leaderId;
-      const owned = getOwnerCells(leaderId);
-      if (owned.length > 0) {
-        let sx = 0, sy = 0, tot = 0;
-        for (const c of owned) { sx += c.x * c.mass; sy += c.y * c.mass; tot += c.mass; }
-        tx = sx / tot; ty = sy / tot;
-        targetZoom = clamp(0.95 / Math.pow(tot / START_MASS, 0.20), 0.28, 0.92);
-      }
-    }
-
-    const lerp = Math.min(1, dt * 6.5);
-    camera.x += (tx - camera.x) * lerp;
-    camera.y += (ty - camera.y) * lerp;
-    camera.zoom += (targetZoom - camera.zoom) * Math.min(1, dt * 3.5);
-  }
-
-  /* =========================================================================
-     RENDERING
-     ========================================================================= */
-  function drawSpikyCircle(x, y, r, teeth, fill, stroke, teethDepth = 6) {
+    const pts = buckets.map((b, i) => ({
+      x: padL + (cw / (buckets.length - 1)) * i,
+      y: padT + ch - (b.count / maxV) * ch,
+      ...b
+    }));
+    const grad = ctx.createLinearGradient(0, padT, 0, padT + ch);
+    grad.addColorStop(0, 'rgba(16,185,129,0.35)');
+    grad.addColorStop(1, 'rgba(16,185,129,0.0)');
+    ctx.fillStyle = grad;
     ctx.beginPath();
-    const total = teeth * 2;
-    for (let i = 0; i < total; i++) {
-      const a = (i / total) * Math.PI * 2;
-      const rad = i % 2 === 0 ? r + teethDepth : r - 1;
-      const px = x + Math.cos(a) * rad;
-      const py = y + Math.sin(a) * rad;
-      if (i === 0) ctx.moveTo(px, py);
-      else ctx.lineTo(px, py);
-    }
+    ctx.moveTo(pts[0].x, padT + ch);
+    pts.forEach(p => ctx.lineTo(p.x, p.y));
+    ctx.lineTo(pts[pts.length - 1].x, padT + ch);
     ctx.closePath();
-    ctx.fillStyle = fill;
     ctx.fill();
-    ctx.lineWidth = Math.max(4, r * 0.1);
-    ctx.strokeStyle = stroke;
-    ctx.stroke();
-  }
 
-  function render() {
-    // Background
-    ctx.fillStyle = opts.dark ? '#111111' : '#F2FBFF';
-    ctx.fillRect(0, 0, viewW, viewH);
-
-    ctx.save();
-    ctx.translate(viewW / 2, viewH / 2);
-    ctx.scale(camera.zoom, camera.zoom);
-    ctx.translate(-camera.x, -camera.y);
-
-    // Visible bounds
-    const left = camera.x - (viewW / 2) / camera.zoom - 120;
-    const right = camera.x + (viewW / 2) / camera.zoom + 120;
-    const top = camera.y - (viewH / 2) / camera.zoom - 120;
-    const bottom = camera.y + (viewH / 2) / camera.zoom + 120;
-
-    // Grid
-    if (opts.grid) {
-      ctx.beginPath();
-      const startX = Math.max(0, Math.floor(left / GRID_STEP) * GRID_STEP);
-      const endX = Math.min(WORLD_SIZE, Math.ceil(right / GRID_STEP) * GRID_STEP);
-      const startY = Math.max(0, Math.floor(top / GRID_STEP) * GRID_STEP);
-      const endY = Math.min(WORLD_SIZE, Math.ceil(bottom / GRID_STEP) * GRID_STEP);
-      for (let x = startX; x <= endX; x += GRID_STEP) {
-        ctx.moveTo(x, startY);
-        ctx.lineTo(x, endY);
-      }
-      for (let y = startY; y <= endY; y += GRID_STEP) {
-        ctx.moveTo(startX, y);
-        ctx.lineTo(endX, y);
-      }
-      ctx.strokeStyle = opts.dark ? 'rgba(255,255,255,0.07)' : 'rgba(0,0,0,0.08)';
-      ctx.lineWidth = 1;
-      ctx.stroke();
-    }
-
-    // Subtle arena border
-    ctx.strokeStyle = opts.dark ? 'rgba(255,255,255,0.22)' : 'rgba(0,0,0,0.28)';
-    ctx.lineWidth = 6;
-    ctx.strokeRect(0, 0, WORLD_SIZE, WORLD_SIZE);
-
-    // Food pellets
-    for (let i = 0; i < pellets.length; i++) {
-      const p = pellets[i];
-      if (p.x < left || p.x > right || p.y < top || p.y > bottom) continue;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-      ctx.fillStyle = opts.noColors ? (opts.dark ? '#888' : '#777') : p.color;
-      ctx.fill();
-    }
-
-    // Ejected mass
-    for (let i = 0; i < ejected.length; i++) {
-      const e = ejected[i];
-      if (e.x < left || e.x > right || e.y < top || e.y > bottom) continue;
-      ctx.beginPath();
-      ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2);
-      ctx.fillStyle = opts.noColors ? (opts.dark ? '#999' : '#666') : e.fill;
-      ctx.fill();
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = opts.noColors ? (opts.dark ? '#ccc' : '#444') : e.stroke;
-      ctx.stroke();
-    }
-
-    // Sort cells ascending by mass so larger cells cover smaller
-    const sortedCells = cells.slice().sort((a, b) => a.mass - b.mass);
-
-    // Draw small cells underneath viruses
-    for (let i = 0; i < sortedCells.length; i++) {
-      const c = sortedCells[i];
-      if (c.mass >= VIRUS_BASE_MASS * 1.05) continue;
-      if (c.x + c.r < left || c.x - c.r > right || c.y + c.r < top || c.y - c.r > bottom) continue;
-      drawCell(c);
-    }
-
-    // Draw green Viruses
-    for (const v of viruses) {
-      if (v.x + v.r < left || v.x - v.r > right || v.y + v.r < top || v.y - v.r > bottom) continue;
-      drawSpikyCircle(v.x, v.y, v.r, 20, '#33FF33', '#29CC29', Math.max(5, v.r * 0.14));
-    }
-
-    // Draw Mother Cells (Experimental)
-    for (const m of mothers) {
-      if (m.x + m.r < left || m.x - m.r > right || m.y + m.r < top || m.y - m.r > bottom) continue;
-      drawSpikyCircle(m.x, m.y, m.r, 26, '#CE6363', '#A64444', Math.max(7, m.r * 0.12));
-    }
-
-    // Draw large cells above viruses
-    for (let i = 0; i < sortedCells.length; i++) {
-      const c = sortedCells[i];
-      if (c.mass < VIRUS_BASE_MASS * 1.05) continue;
-      if (c.x + c.r < left || c.x - c.r > right || c.y + c.r < top || c.y - c.r > bottom) continue;
-      drawCell(c);
-    }
-
-    ctx.restore();
-  }
-
-  function drawCell(c) {
+    ctx.strokeStyle = '#10b981'; ctx.lineWidth = 3;
     ctx.beginPath();
-    ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
-    const fill = opts.noColors ? (opts.dark ? '#555' : '#94a3b8') : c.fill;
-    const stroke = opts.noColors ? (opts.dark ? '#888' : '#64748b') : c.stroke;
-    ctx.fillStyle = fill;
-    ctx.fill();
-    ctx.lineWidth = Math.max(3, c.r * 0.085);
-    ctx.strokeStyle = stroke;
+    pts.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
     ctx.stroke();
 
-    // Name & Mass
-    const showName = !opts.noNames && c.r >= 15;
-    const showM = opts.showMass && c.r >= 18;
-    if (!showName && !showM) return;
+    pts.forEach(p => {
+      ctx.fillStyle = '#10b981';
+      ctx.beginPath(); ctx.arc(p.x, p.y, 4.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = txtCol; ctx.font = '11px Inter'; ctx.textAlign = 'center';
+      ctx.fillText(p.label, p.x, h - 12);
+      chartHotspots.clubChartCanvas.push({ x: p.x, y: p.y, html: `<b>${p.label}</b><br>Игр: ${p.count}` });
+    });
+  }
+}
 
-    const fontSize = Math.max(12, Math.floor(c.r * 0.36));
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.font = `800 ${fontSize}px system-ui, -apple-system, sans-serif`;
-    ctx.lineJoin = 'round';
-    ctx.lineWidth = Math.max(3, fontSize * 0.16);
-    ctx.strokeStyle = '#000000';
-    ctx.fillStyle = '#FFFFFF';
+function drawProfileChart(playerStats) {
+  const canvas = document.getElementById('profileChartCanvas');
+  if (!canvas || !canvas.parentElement) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = canvas.parentElement.clientWidth || 500;
+  const h = canvas.parentElement.clientHeight || 240;
+  canvas.width = w * dpr;
+  canvas.height = h * dpr;
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  chartHotspots.profileChartCanvas = [];
 
-    const nameY = showM ? c.y - fontSize * 0.32 : c.y;
-    if (showName) {
-      ctx.strokeText(c.name, c.x, nameY);
-      ctx.fillText(c.name, c.x, nameY);
-    }
-    if (showM) {
-      const mf = Math.max(10, Math.floor(fontSize * 0.68));
-      ctx.font = `700 ${mf}px system-ui, -apple-system, sans-serif`;
-      ctx.lineWidth = Math.max(2.5, mf * 0.18);
-      const my = showName ? c.y + fontSize * 0.48 : c.y;
-      const mTxt = String(Math.round(c.mass));
-      ctx.strokeText(mTxt, c.x, my);
-      ctx.fillText(mTxt, c.x, my);
-    }
+  const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+  const gridCol = isLight ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.08)';
+  const txtCol = isLight ? '#566860' : '#93a39b';
+
+  const hist = playerStats.history;
+  if (hist.length === 0) {
+    ctx.fillStyle = txtCol; ctx.font = '14px Inter'; ctx.textAlign = 'center';
+    ctx.fillText('Нет данных для графика', w / 2, h / 2);
+    return;
   }
 
-  /* =========================================================================
-     HUD, MINIMAP & TEAM PIE
-     ========================================================================= */
-  function updateHUD(leaderboard) {
-    if (appState !== 'playing' && appState !== 'spectate') return;
+  let acc = 0;
+  const series = hist.map((g, i) => {
+    const delta = state.profChartMode === 'points' ? calcGamePoints(g).total : chipNet(g);
+    acc = round1(acc + delta);
+    return { label: fmtDate(g.date), val: acc, delta, event: g.event || g.format };
+  });
 
-    // Top-10 list
-    const lbEl = document.getElementById('lbList');
-    let html = '';
-    const top10 = leaderboard.slice(0, 10);
-    for (let i = 0; i < top10.length; i++) {
-      const r = top10[i];
-      const cls = r.isPlayer ? 'me' : '';
-      const dot = (mode === 'teams' && r.team) ? `<span style="color:${TEAM_COLORS[r.team].fill};">●</span> ` : '';
-      html += `<li class="${cls}"><span class="lb-name">${i + 1}. ${dot}${escapeHtml(r.name)}</span><span>${Math.round(r.mass)}</span></li>`;
-    }
-    lbEl.innerHTML = html;
+  const minV = Math.min(0, ...series.map(s => s.val));
+  const maxV = Math.max(10, ...series.map(s => s.val));
+  const span = Math.max(1, maxV - minV);
 
-    // Team Pie Chart
-    if (mode === 'teams') {
-      pieCanvas.classList.remove('hidden');
-      const totals = { red: 0, green: 0, blue: 0 };
-      for (const c of cells) if (c.team) totals[c.team] += c.mass;
-      const sum = totals.red + totals.green + totals.blue || 1;
-      pieCtx.clearRect(0, 0, 100, 100);
-      let start = -Math.PI / 2;
-      for (const k of TEAM_KEYS) {
-        const ang = (totals[k] / sum) * Math.PI * 2;
-        pieCtx.beginPath();
-        pieCtx.moveTo(50, 50);
-        pieCtx.arc(50, 50, 42, start, start + ang);
-        pieCtx.closePath();
-        pieCtx.fillStyle = TEAM_COLORS[k].fill;
-        pieCtx.fill();
-        start += ang;
-      }
-      pieCtx.beginPath();
-      pieCtx.arc(50, 50, 42, 0, Math.PI * 2);
-      pieCtx.strokeStyle = 'rgba(255,255,255,0.4)';
-      pieCtx.lineWidth = 2;
-      pieCtx.stroke();
-    } else {
-      pieCanvas.classList.add('hidden');
-    }
+  const padL = 54, padR = 20, padT = 20, padB = 30;
+  const cw = w - padL - padR, ch = h - padT - padB;
 
-    // Bottom-left pill
-    if (appState === 'playing' && playerOwner) {
-      const owned = getOwnerCells(playerOwner.id);
-      const m = owned.reduce((s, c) => s + c.mass, 0);
-      document.getElementById('hudMass').textContent = Math.round(m);
-      document.getElementById('hudCells').textContent = `${owned.length}/${MAX_CELLS_PER_OWNER}`;
-    } else {
-      document.getElementById('hudMass').textContent = '—';
-      document.getElementById('hudCells').textContent = '—';
-    }
-    document.getElementById('hudBest').textContent = stats.record;
-
-    // Minimap
-    const mw = mmCanvas.width, mh = mmCanvas.height;
-    mmCtx.clearRect(0, 0, mw, mh);
-    mmCtx.strokeStyle = 'rgba(255,255,255,0.12)';
-    mmCtx.lineWidth = 1;
-    const step = mw / 4;
-    for (let i = 1; i < 4; i++) {
-      mmCtx.beginPath(); mmCtx.moveTo(i * step, 0); mmCtx.lineTo(i * step, mh); mmCtx.stroke();
-      mmCtx.beginPath(); mmCtx.moveTo(0, i * step); mmCtx.lineTo(mw, i * step); mmCtx.stroke();
-    }
-    mmCtx.fillStyle = 'rgba(255,255,255,0.32)';
-    mmCtx.font = 'bold 9px system-ui';
-    mmCtx.textAlign = 'center';
-    mmCtx.textBaseline = 'middle';
-    const cols = ['A', 'B', 'C', 'D'];
-    for (let y = 0; y < 4; y++) {
-      for (let x = 0; x < 4; x++) {
-        mmCtx.fillText(`${cols[x]}${y + 1}`, x * step + step / 2, y * step + step / 2);
-      }
-    }
-
-    const scale = mw / WORLD_SIZE;
-    if (mode === 'experimental') {
-      mmCtx.fillStyle = '#CE6363';
-      for (const m of mothers) {
-        mmCtx.beginPath();
-        mmCtx.arc(m.x * scale, m.y * scale, 2.5, 0, Math.PI * 2);
-        mmCtx.fill();
-      }
-    }
-    if (mode === 'teams') {
-      for (const c of cells) {
-        if (c.isPlayer || !c.team) continue;
-        mmCtx.fillStyle = TEAM_COLORS[c.team].fill;
-        mmCtx.beginPath();
-        mmCtx.arc(c.x * scale, c.y * scale, Math.max(1.5, c.r * scale), 0, Math.PI * 2);
-        mmCtx.fill();
-      }
-    }
-    if (playerOwner) {
-      mmCtx.fillStyle = '#FFD700';
-      for (const c of cells) {
-        if (!c.isPlayer) continue;
-        mmCtx.beginPath();
-        mmCtx.arc(c.x * scale, c.y * scale, Math.max(3, c.r * scale), 0, Math.PI * 2);
-        mmCtx.fill();
-      }
-    }
+  ctx.strokeStyle = gridCol;
+  for (let i = 0; i <= 4; i++) {
+    const y = padT + (ch / 4) * i;
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
+    ctx.fillStyle = txtCol; ctx.font = '11px Inter'; ctx.textAlign = 'right';
+    ctx.fillText(Math.round(maxV - (span / 4) * i), padL - 8, y + 4);
   }
 
-  function escapeHtml(str) {
-    return str.replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+  const pts = series.map((s, i) => ({
+    x: series.length === 1 ? padL + cw / 2 : padL + (cw / (series.length - 1)) * i,
+    y: padT + ((maxV - s.val) / span) * ch,
+    ...s
+  }));
+
+  const lineCol = state.profChartMode === 'points' ? '#10b981' : '#f59e0b';
+  const fillGrad = ctx.createLinearGradient(0, padT, 0, padT + ch);
+  fillGrad.addColorStop(0, state.profChartMode === 'points' ? 'rgba(16,185,129,0.32)' : 'rgba(245,158,11,0.30)');
+  fillGrad.addColorStop(1, 'rgba(0,0,0,0)');
+
+  if (pts.length > 1) {
+    ctx.fillStyle = fillGrad;
+    ctx.beginPath();
+    ctx.moveTo(pts[0].x, padT + ch);
+    pts.forEach(p => ctx.lineTo(p.x, p.y));
+    ctx.lineTo(pts[pts.length - 1].x, padT + ch);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.strokeStyle = lineCol; ctx.lineWidth = 3;
+    ctx.beginPath();
+    pts.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+    ctx.stroke();
   }
 
-  /* =========================================================================
-     UI CONTROLS & MENUS
-     ========================================================================= */
-  const menuOverlay = document.getElementById('menuOverlay');
-  const deathOverlay = document.getElementById('deathOverlay');
-  const hud = document.getElementById('hud');
-  const statusBanner = document.getElementById('statusBanner');
-  const statusText = document.getElementById('statusText');
-  const touchControls = document.getElementById('touchControls');
-  const nickInput = document.getElementById('nickInput');
-
-  nickInput.value = localStorage.getItem(STORAGE_NICK) || '';
-
-  function syncSettingsUI() {
-    document.getElementById('optDark').checked = opts.dark;
-    document.getElementById('optGrid').checked = opts.grid;
-    document.getElementById('optMass').checked = opts.showMass;
-    document.getElementById('optNoNames').checked = opts.noNames;
-    document.getElementById('optNoColors').checked = opts.noColors;
-    document.getElementById('optSound').checked = opts.sound;
-    document.body.classList.toggle('dark', opts.dark);
-    sfx.enabled = opts.sound;
-    document.getElementById('btnHudSound').textContent = opts.sound ? '🔊' : '🔇';
-  }
-  syncSettingsUI();
-
-  ['optDark', 'optGrid', 'optMass', 'optNoNames', 'optNoColors', 'optSound'].forEach(id => {
-    document.getElementById(id).addEventListener('change', e => {
-      if (id === 'optDark') opts.dark = e.target.checked;
-      if (id === 'optGrid') opts.grid = e.target.checked;
-      if (id === 'optMass') opts.showMass = e.target.checked;
-      if (id === 'optNoNames') opts.noNames = e.target.checked;
-      if (id === 'optNoColors') opts.noColors = e.target.checked;
-      if (id === 'optSound') opts.sound = e.target.checked;
-      localStorage.setItem(STORAGE_OPTS, JSON.stringify(opts));
-      syncSettingsUI();
+  pts.forEach(p => {
+    ctx.fillStyle = lineCol;
+    ctx.beginPath(); ctx.arc(p.x, p.y, 4.5, 0, Math.PI * 2); ctx.fill();
+    chartHotspots.profileChartCanvas.push({
+      x: p.x, y: p.y,
+      html: `<b>${esc(p.event)}</b> (${p.label})<br>Итого: <b>${fmtSigned(p.val)}</b> (${fmtSigned(p.delta)})`
     });
   });
+}
 
-  document.querySelectorAll('.mode-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      mode = btn.dataset.mode;
-      initWorld();
+/* =====================================================================
+   RENDERING SECTIONS
+   ===================================================================== */
+function getCurrentPlayer() {
+  return state.players.find(p => p.id === state.currentPlayerId) || null;
+}
+
+function renderAuthScreen() {
+  const list = document.getElementById('authPlayersList');
+  const count = document.getElementById('authPlayersCount');
+  const demoHint = document.getElementById('authDemoHint');
+  const badge = document.getElementById('authStorageBadge');
+
+  badge.textContent = storage.mode === 'firebase' ? '☁ Firebase синхронизация' : '💾 Локальный режим (localStorage)';
+  count.textContent = `${state.players.length}`;
+  list.innerHTML = '';
+
+  if (state.players.length === 0) {
+    demoHint.classList.remove('hidden');
+    document.getElementById('authExistingBlock').classList.add('hidden');
+  } else {
+    demoHint.classList.add('hidden');
+    document.getElementById('authExistingBlock').classList.remove('hidden');
+    state.players.forEach(p => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'flex items-center gap-2 px-3 py-1.5 rounded-xl border text-sm font-semibold transition-all hover:scale-[1.02]';
+      btn.style.background = 'var(--bg-elev)';
+      btn.style.borderColor = 'var(--border)';
+      btn.innerHTML = `<span class="w-6 h-6 rounded-lg flex items-center justify-center text-xs text-white" style="background:${esc(p.color || '#10b981')}">${esc(p.avatar || '♠')}</span><span>${esc(p.name)}</span>`;
+      btn.addEventListener('click', () => loginAs(p.id));
+      list.appendChild(btn);
     });
+  }
+}
+
+function renderHeader() {
+  const me = getCurrentPlayer();
+  if (!me) return;
+  const ranked = getRankedPlayers('all', 'all');
+  const myRow = ranked.find(r => r.player.id === me.id);
+
+  const av = document.getElementById('headerAvatar');
+  av.textContent = me.avatar || '♠';
+  av.style.background = me.color || '#10b981';
+  document.getElementById('headerName').textContent = me.name;
+  document.getElementById('headerRank').textContent = myRow ? `#${myRow.rank} в лиге · ${myRow.points} очк.` : 'Участник';
+  document.getElementById('themeToggleBtn').textContent = state.theme === 'dark' ? '☀️' : '🌙';
+
+  const hasDemo = state.players.some(p => p.isDemo) || state.games.some(g => g.isDemo);
+  document.getElementById('demoBanner').classList.toggle('hidden', !hasDemo);
+}
+
+function renderLeaderboard() {
+  const format = document.getElementById('lbFormatFilter').value;
+  const period = document.getElementById('lbPeriodFilter').value;
+  const q = document.getElementById('lbSearchInput').value.trim().toLowerCase();
+
+  const allRanked = getRankedPlayers('all', 'all');
+  const totalTurnover = state.games.reduce((s, g) => s + (Number(g.startStack) || 0) * (1 + (Number(g.rebuys) || 0)), 0);
+  const leader = allRanked[0];
+
+  document.getElementById('kpiGrid').innerHTML = `
+    <div class="glass-card p-4">
+      <div class="text-xs font-semibold uppercase tracking-wider mb-1" style="color:var(--text-muted)">Всего игр клуба</div>
+      <div class="font-display text-2xl sm:text-3xl font-extrabold tabular">${state.games.length}</div>
+    </div>
+    <div class="glass-card p-4">
+      <div class="text-xs font-semibold uppercase tracking-wider mb-1" style="color:var(--text-muted)">Активных игроков</div>
+      <div class="font-display text-2xl sm:text-3xl font-extrabold tabular">${state.players.length}</div>
+    </div>
+    <div class="glass-card p-4">
+      <div class="text-xs font-semibold uppercase tracking-wider mb-1" style="color:var(--text-muted)">Сыграно фишек</div>
+      <div class="font-display text-2xl sm:text-3xl font-extrabold tabular" style="color:var(--emerald)">${fmtNum(totalTurnover)}</div>
+    </div>
+    <div class="glass-card p-4">
+      <div class="text-xs font-semibold uppercase tracking-wider mb-1" style="color:var(--text-muted)">Лидер сезона</div>
+      <div class="flex items-center gap-2 mt-1">
+        ${leader ? `<span class="w-8 h-8 rounded-lg flex items-center justify-center text-sm text-white shrink-0" style="background:${esc(leader.player.color)}">${esc(leader.player.avatar)}</span><div class="min-w-0"><div class="font-display font-extrabold truncate">${esc(leader.player.name)}</div><div class="text-xs tabular" style="color:var(--gold)">${leader.points} очк.</div></div>` : '<span class="text-sm font-bold">—</span>'}
+      </div>
+    </div>
+  `;
+
+  const isEmpty = state.games.length === 0;
+  document.getElementById('lbEmptyState').classList.toggle('hidden', !isEmpty);
+  document.getElementById('podiumSection').classList.toggle('hidden', isEmpty);
+  document.getElementById('lbBottomGrid').classList.toggle('hidden', isEmpty);
+
+  let ranked = getRankedPlayers(format, period);
+  if (q) ranked = ranked.filter(r => r.player.name.toLowerCase().includes(q));
+
+  // Podium
+  const top3 = getRankedPlayers(format, period).slice(0, 3);
+  const podiumOrder = [top3[1], top3[0], top3[2]]; // 2nd, 1st (center elevated), 3rd
+  const podiumHtml = podiumOrder.map((r, slot) => {
+    if (!r) return '<div></div>';
+    const isFirst = slot === 1;
+    const isSecond = slot === 0;
+    const cls = isFirst ? 'podium-1 md:-mt-4 md:py-7' : isSecond ? 'podium-2' : 'podium-3';
+    const medal = isFirst ? '🥇' : isSecond ? '🥈' : '🥉';
+    return `
+      <div class="glass-card ${cls} p-5 text-center cursor-pointer transition-transform hover:-translate-y-1" data-open-profile="${esc(r.player.id)}">
+        <div class="text-2xl mb-2">${medal}</div>
+        <div class="w-16 h-16 mx-auto rounded-2xl flex items-center justify-center text-3xl text-white shadow-lg mb-3" style="background:${esc(r.player.color)}">${esc(r.player.avatar)}</div>
+        <div class="font-display text-xl font-extrabold">${esc(r.player.name)}</div>
+        <div class="text-xs font-semibold mb-3" style="color:var(--text-muted)">${computeTitle(r)}</div>
+        <div class="font-display text-2xl font-extrabold tabular" style="color:var(--gold)">${r.points} <span class="text-xs font-semibold">очк.</span></div>
+        <div class="flex justify-center gap-4 mt-2 text-xs tabular" style="color:var(--text-muted)">
+          <span>Побед: <b style="color:var(--text)">${r.wins}</b></span>
+          <span>Топ-3: <b style="color:var(--text)">${r.itm}%</b></span>
+        </div>
+      </div>
+    `;
+  }).join('');
+  document.getElementById('podiumSection').innerHTML = podiumHtml;
+
+  // Sort table
+  const { key, dir } = state.lbSort;
+  const mult = dir === 'asc' ? 1 : -1;
+  ranked.sort((a, b) => {
+    if (key === 'name') return a.player.name.localeCompare(b.player.name) * mult;
+    return ((Number(a[key]) || 0) - (Number(b[key]) || 0)) * mult;
   });
 
-  function startGame() {
-    sfx.unlock();
-    const nick = nickInput.value.trim() || 'Игрок';
-    localStorage.setItem(STORAGE_NICK, nick);
-    paused = false;
-    stats.maxMass = START_MASS;
-    stats.playTime = 0;
-    stats.kills = 0;
-    stats.bestRank = 999;
+  document.getElementById('lbCountBadge').textContent = ranked.length;
+  const tbody = document.getElementById('lbTableBody');
+  tbody.innerHTML = ranked.map(r => {
+    const netColor = r.chipBalance > 0 ? 'var(--emerald)' : r.chipBalance < 0 ? 'var(--ruby)' : 'var(--text-muted)';
+    const series = r.recentPlaces.map(p => {
+      const bg = p === 1 ? 'rgba(245,158,11,0.22);color:#fbbf24' : p === 2 || p === 3 ? 'rgba(16,185,129,0.2);color:#34d399' : 'rgba(148,163,184,0.16);color:#94a3b8';
+      return `<span class="inline-flex w-5 h-5 items-center justify-center rounded-md text-[10px] font-extrabold tabular" style="background:${bg}">${p}</span>`;
+    }).join(' ');
+    return `
+      <tr>
+        <td class="font-extrabold tabular">${r.rank <= 3 ? ['🥇','🥈','🥉'][r.rank-1] : r.rank}</td>
+        <td>
+          <button class="flex items-center gap-2.5 text-left hover:underline" data-open-profile="${esc(r.player.id)}">
+            <span class="w-8 h-8 rounded-lg flex items-center justify-center text-sm text-white shrink-0" style="background:${esc(r.player.color)}">${esc(r.player.avatar)}</span>
+            <div>
+              <div class="font-bold">${esc(r.player.name)}</div>
+              <div class="text-[10px]" style="color:var(--text-muted)">${computeTitle(r)}</div>
+            </div>
+          </button>
+        </td>
+        <td class="tabular font-semibold">${r.games}</td>
+        <td class="tabular font-bold" style="color:var(--gold)">${r.wins}</td>
+        <td class="tabular">${r.itm}%</td>
+        <td class="tabular">${r.avgPlace || '—'}</td>
+        <td class="tabular">${r.knockouts}</td>
+        <td class="tabular font-bold" style="color:${netColor}">${fmtSigned(r.chipBalance)}</td>
+        <td class="tabular font-extrabold text-base" style="color:var(--emerald)">${r.points}</td>
+        <td><div class="flex gap-1">${series || '—'}</div></td>
+      </tr>
+    `;
+  }).join('') || `<tr><td colspan="10" class="text-center py-6" style="color:var(--text-muted)">Игроки не найдены</td></tr>`;
 
-    // Remove previous player if any
-    if (playerOwner) {
-      cells = cells.filter(c => c.ownerId !== playerOwner.id);
-      owners = owners.filter(o => o.id !== playerOwner.id);
-    }
-    playerOwner = createOwner(nick, true);
-    appState = 'playing';
-    menuOverlay.classList.add('hidden');
-    deathOverlay.classList.add('hidden');
-    hud.classList.remove('hidden');
-    statusBanner.classList.add('hidden');
-    touchControls.classList.add('active');
+  // Hall of Fame
+  const mostWins = [...allRanked].sort((a, b) => b.wins - a.wins)[0];
+  const mostKo = [...allRanked].sort((a, b) => b.knockouts - a.knockouts)[0];
+  const bestNet = [...allRanked].sort((a, b) => b.maxChipWin - a.maxChipWin)[0];
+  const bestHand = [...allRanked].sort((a, b) => b.bestHandRank - a.bestHandRank)[0];
+
+  const hofItems = [
+    { icon: '👑', label: 'Больше всего побед', p: mostWins, val: mostWins ? `${mostWins.wins} побед` : '—' },
+    { icon: '🎯', label: 'Мастер нокаутов', p: mostKo, val: mostKo ? `${mostKo.knockouts} KO` : '—' },
+    { icon: '💰', label: 'Крупнейший выигрыш за вечер', p: bestNet, val: bestNet ? `${fmtSigned(bestNet.maxChipWin)} фишек` : '—' },
+    { icon: '🃏', label: 'Лучшая комбинация', p: bestHand, val: bestHand ? bestHand.bestHand : '—' }
+  ];
+  document.getElementById('hallOfFameGrid').innerHTML = hofItems.map(h => `
+    <div class="p-3 sub-card flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="text-xl">${h.icon}</span>
+        <div class="min-w-0">
+          <div class="text-[11px]" style="color:var(--text-muted)">${h.label}</div>
+          <div class="font-bold text-sm truncate">${h.p ? esc(h.p.player.name) : '—'}</div>
+        </div>
+      </div>
+      <div class="text-xs font-extrabold tabular shrink-0" style="color:var(--gold)">${esc(h.val)}</div>
+    </div>
+  `).join('');
+
+  if (!isEmpty) drawClubChart();
+}
+
+function renderAddGameForm() {
+  const pSel = document.getElementById('gamePlayerSelect');
+  pSel.innerHTML = state.players.map(p => `<option value="${esc(p.id)}">${esc(p.avatar)} ${esc(p.name)}</option>`).join('');
+  if (!document.getElementById('editingGameId').value && state.currentPlayerId) {
+    pSel.value = state.currentPlayerId;
   }
 
-  function startSpectate() {
-    sfx.unlock();
-    appState = 'spectate';
-    paused = false;
-    menuOverlay.classList.add('hidden');
-    deathOverlay.classList.add('hidden');
-    hud.classList.remove('hidden');
-    statusBanner.classList.remove('hidden');
-    statusText.textContent = 'Режим наблюдения (Esc — меню)';
-    touchControls.classList.remove('active');
+  const hSel = document.getElementById('gameBestHand');
+  if (!hSel.options.length) {
+    hSel.innerHTML = HANDS.map(h => `<option value="${esc(h)}">${esc(h)}</option>`).join('');
+    hSel.value = 'Две пары';
   }
 
-  function returnToMenu() {
-    appState = 'menu';
-    paused = false;
-    wHeld = false;
-    menuOverlay.classList.remove('hidden');
-    deathOverlay.classList.add('hidden');
-    hud.classList.add('hidden');
-    statusBanner.classList.add('hidden');
-    touchControls.classList.remove('active');
+  if (!document.getElementById('gameDateInput').value) {
+    document.getElementById('gameDateInput').value = new Date().toISOString().slice(0, 10);
   }
 
-  function showDeathModal() {
-    wHeld = false;
-    touchControls.classList.remove('active');
-    document.getElementById('statMaxMass').textContent = stats.maxMass;
-    document.getElementById('statTime').textContent = formatTime(stats.playTime);
-    document.getElementById('statKills').textContent = stats.kills;
-    document.getElementById('statBestRank').textContent = stats.bestRank < 999 ? `#${stats.bestRank}` : '—';
-    document.getElementById('statRecord').textContent = stats.record;
-    deathOverlay.classList.remove('hidden');
+  renderPlaceButtons();
+  updateGamePreview();
+}
+
+function renderPlaceButtons() {
+  const n = Number(document.getElementById('gamePlayersCount').value) || 6;
+  document.getElementById('gamePlayersCountVal').textContent = n;
+  const isFree = state.selectedFormat === 'Свободная партия';
+  document.getElementById('placeOptionalHint').classList.toggle('hidden', !isFree);
+  document.getElementById('clearPlaceBtn').classList.toggle('hidden', !isFree || state.selectedPlace === null);
+
+  if (state.selectedPlace && state.selectedPlace > n) state.selectedPlace = n;
+  const grid = document.getElementById('placeButtonsGrid');
+  grid.innerHTML = '';
+  for (let i = 1; i <= n; i++) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'place-pill tabular' + (state.selectedPlace === i ? (i === 1 ? ' active-gold' : ' active') : '');
+    b.textContent = i === 1 ? '🥇 1' : i === 2 ? '🥈 2' : i === 3 ? '🥉 3' : i;
+    b.addEventListener('click', () => {
+      state.selectedPlace = i;
+      renderPlaceButtons();
+      updateGamePreview();
+    });
+    grid.appendChild(b);
+  }
+}
+
+function updateGamePreview() {
+  const start = Number(document.getElementById('gameStartStack').value) || 0;
+  const rebuys = Number(document.getElementById('gameRebuys').value) || 0;
+  const end = Number(document.getElementById('gameEndStack').value) || 0;
+  const entry = start * (1 + rebuys);
+  const net = end - entry;
+
+  document.getElementById('prevChipsFormula').textContent = `${fmtNum(end)} − ${fmtNum(entry)}`;
+  const netEl = document.getElementById('prevChipsNet');
+  netEl.textContent = fmtSigned(net);
+  netEl.style.color = net > 0 ? 'var(--emerald)' : net < 0 ? 'var(--ruby)' : 'var(--text)';
+
+  const mock = {
+    format: state.selectedFormat,
+    totalPlayers: Number(document.getElementById('gamePlayersCount').value) || 6,
+    place: state.selectedPlace,
+    rebuys,
+    knockouts: Number(document.getElementById('gameKoInput').value) || 0
+  };
+  const calc = calcGamePoints(mock);
+  document.getElementById('prevFormulaName').textContent = `Формула: ${FORMULAS[state.formula].name}`;
+  document.getElementById('prevPoints').textContent = `+${calc.total}`;
+  document.getElementById('prevBreakdown').innerHTML = calc.parts.map(([k, v]) => `
+    <div class="flex justify-between"><span>${k}</span><b class="tabular" style="color:var(--text)">+${v}</b></div>
+  `).join('');
+}
+
+function renderProfile() {
+  const targetId = state.profileViewId || state.currentPlayerId || state.players[0]?.id;
+  if (!targetId) return;
+  state.profileViewId = targetId;
+  const p = state.players.find(x => x.id === targetId);
+  if (!p) return;
+
+  const pSel = document.getElementById('profilePlayerSelect');
+  pSel.innerHTML = state.players.map(pl => `<option value="${esc(pl.id)}">${esc(pl.avatar)} ${esc(pl.name)}</option>`).join('');
+  pSel.value = targetId;
+
+  const ranked = getRankedPlayers('all', 'all');
+  const myRank = ranked.find(r => r.player.id === p.id)?.rank || '—';
+  const s = computePlayerStats(p.id);
+  const isMe = p.id === state.currentPlayerId;
+
+  document.getElementById('profileHeroCard').innerHTML = `
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div class="flex items-center gap-4">
+        <div class="w-20 h-20 rounded-2xl flex items-center justify-center text-4xl text-white shadow-xl shrink-0" style="background:${esc(p.color)}">${esc(p.avatar)}</div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 class="font-display text-2xl sm:text-3xl font-extrabold">${esc(p.name)}</h2>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold tabular" style="background:var(--gold-soft);color:var(--gold)">#${myRank} в лиге</span>
+          </div>
+          <div class="text-sm font-semibold mt-0.5" style="color:var(--emerald)">${computeTitle(s)}</div>
+          <div class="text-xs italic mt-1" style="color:var(--text-muted)">${p.motto ? `«${esc(p.motto)}»` : 'Без девиза'}</div>
+        </div>
+      </div>
+      ${isMe ? `<button id="openEditOwnProfileBtn" class="btn-ghost px-4 py-2 text-xs self-start sm:self-center">✏️ Редактировать профиль</button>` : ''}
+    </div>
+  `;
+  const editBtn = document.getElementById('openEditOwnProfileBtn');
+  if (editBtn) editBtn.addEventListener('click', openEditOwnProfile);
+
+  // 8 KPIs
+  const netCol = s.chipBalance > 0 ? 'var(--emerald)' : s.chipBalance < 0 ? 'var(--ruby)' : 'var(--text)';
+  document.getElementById('profileKpiGrid').innerHTML = [
+    ['Очки лиги', s.points, 'var(--gold)'],
+    ['Игр сыграно', s.games, 'var(--text)'],
+    ['Побед (1-е место)', `${s.wins} (${s.winPct}%)`, 'var(--gold)'],
+    ['Топ-3 (ITM %)', `${s.top3} (${s.itm}%)`, 'var(--emerald)'],
+    ['Среднее место', s.avgPlace || '—', 'var(--text)'],
+    ['Баланс фишек', fmtSigned(s.chipBalance), netCol],
+    ['Всего нокаутов', s.knockouts, 'var(--text)'],
+    ['Лучшая рука', s.bestHand, 'var(--text)']
+  ].map(([label, val, col]) => `
+    <div class="glass-card p-4">
+      <div class="text-[11px] font-semibold uppercase tracking-wider mb-1" style="color:var(--text-muted)">${label}</div>
+      <div class="font-display text-xl font-extrabold tabular truncate" style="color:${col}">${esc(val)}</div>
+    </div>
+  `).join('');
+
+  drawProfileChart(s);
+
+  // Place distribution bars
+  const maxD = Math.max(1, s.placeDist[1], s.placeDist[2], s.placeDist[3], s.placeDist[4]);
+  document.getElementById('placeDistBars').innerHTML = [
+    ['🥇 1-е место', s.placeDist[1], '#f59e0b'],
+    ['🥈 2-е место', s.placeDist[2], '#94a3b8'],
+    ['🥉 3-е место', s.placeDist[3], '#b45309'],
+    ['4-е и ниже', s.placeDist[4], '#475569']
+  ].map(([label, cnt, col]) => `
+    <div>
+      <div class="flex justify-between text-xs font-semibold mb-1"><span>${label}</span><span class="tabular">${cnt}</span></div>
+      <div class="w-full h-3 rounded-full overflow-hidden" style="background:var(--bg-elev)">
+        <div class="h-full rounded-full transition-all duration-300" style="width:${(cnt / maxD) * 100}%;background:${col}"></div>
+      </div>
+    </div>
+  `).join('');
+
+  // Achievements
+  const achs = computeAchievements(s);
+  const unlockedCount = achs.filter(a => a.unlocked).length;
+  document.getElementById('achievementsCount').textContent = `${unlockedCount} / ${achs.length}`;
+  document.getElementById('achievementsGrid').innerHTML = achs.map(a => `
+    <div class="p-3.5 sub-card flex flex-col justify-between ${a.unlocked ? '' : 'opacity-65'}" style="${a.unlocked ? 'border-color:rgba(245,158,11,0.45);background:var(--gold-soft);' : ''}">
+      <div>
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-2xl">${a.icon}</span>
+          <span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded-md" style="background:rgba(0,0,0,0.2)">${a.unlocked ? 'Открыто' : `${a.pct}%`}</span>
+        </div>
+        <div class="font-bold text-sm leading-tight">${a.name}</div>
+        <div class="text-[11px] mt-0.5" style="color:var(--text-muted)">${a.desc}</div>
+      </div>
+      <div class="w-full h-1.5 rounded-full overflow-hidden mt-3" style="background:rgba(0,0,0,0.25)">
+        <div class="h-full rounded-full" style="width:${a.pct}%;background:${a.unlocked ? '#f59e0b' : '#10b981'}"></div>
+      </div>
+    </div>
+  `).join('');
+
+  // Compare Head-to-Head
+  const others = state.players.filter(pl => pl.id !== p.id);
+  const cSel = document.getElementById('compareSelect');
+  const prevVal = cSel.value;
+  cSel.innerHTML = others.length
+    ? others.map(pl => `<option value="${esc(pl.id)}">${esc(pl.avatar)} ${esc(pl.name)}</option>`).join('')
+    : '<option value="">Нет других игроков</option>';
+  if (others.some(o => o.id === prevVal)) cSel.value = prevVal;
+  renderCompareTable(p, s);
+
+  // Player game history
+  const pgList = document.getElementById('profileGamesList');
+  if (s.history.length === 0) {
+    pgList.innerHTML = `<div class="text-sm text-center py-6" style="color:var(--text-muted)">У игрока пока нет записанных игр.</div>`;
+  } else {
+    pgList.innerHTML = [...s.history].reverse().map(g => renderGameCard(g, true)).join('');
+  }
+}
+
+function renderCompareTable(p1, s1) {
+  const wrap = document.getElementById('compareTableWrap');
+  const otherId = document.getElementById('compareSelect').value;
+  const p2 = state.players.find(x => x.id === otherId);
+  if (!p2) {
+    wrap.innerHTML = `<div class="text-xs py-4 text-center" style="color:var(--text-muted)">Добавьте второго игрока, чтобы сравнить статистику.</div>`;
+    return;
+  }
+  const s2 = computePlayerStats(p2.id);
+  const rows = [
+    ['Очки лиги', s1.points, s2.points, true],
+    ['Побед (1-е место)', s1.wins, s2.wins, true],
+    ['ITM % (Топ-3)', s1.itm, s2.itm, true, '%'],
+    ['Среднее место', s1.avgPlace || 99, s2.avgPlace || 99, false, '', s1.avgPlace || '—', s2.avgPlace || '—'],
+    ['Нокауты', s1.knockouts, s2.knockouts, true],
+    ['Баланс фишек', s1.chipBalance, s2.chipBalance, true]
+  ];
+  wrap.innerHTML = `
+    <div class="sub-card overflow-hidden">
+      <div class="grid grid-cols-3 text-center font-bold text-sm p-3 border-b" style="border-color:var(--border)">
+        <div style="color:${esc(p1.color)}">${esc(p1.avatar)} ${esc(p1.name)}</div>
+        <div class="text-xs uppercase" style="color:var(--text-muted)">Показатель</div>
+        <div style="color:${esc(p2.color)}">${esc(p2.avatar)} ${esc(p2.name)}</div>
+      </div>
+      ${rows.map(([label, v1, v2, higherBetter, suf = '', disp1, disp2]) => {
+        const w1 = higherBetter ? v1 > v2 : v1 < v2;
+        const w2 = higherBetter ? v2 > v1 : v2 < v1;
+        return `
+          <div class="grid grid-cols-3 text-center items-center py-2.5 px-3 border-b last:border-none text-sm tabular" style="border-color:var(--border)">
+            <div class="font-extrabold py-1 rounded-lg ${w1 ? 'bg-emerald-500/15 text-emerald-400' : ''}">${disp1 !== undefined ? disp1 : (label === 'Баланс фишек' ? fmtSigned(v1) : v1 + suf)}</div>
+            <div class="text-xs" style="color:var(--text-muted)">${label}</div>
+            <div class="font-extrabold py-1 rounded-lg ${w2 ? 'bg-emerald-500/15 text-emerald-400' : ''}">${disp2 !== undefined ? disp2 : (label === 'Баланс фишек' ? fmtSigned(v2) : v2 + suf)}</div>
+          </div>
+        `;
+      }).join('')}
+    </div>
+  `;
+}
+
+function renderGameCard(g, compact = false) {
+  const pl = state.players.find(p => p.id === g.playerId);
+  const net = chipNet(g);
+  const pts = calcGamePoints(g).total;
+  const medal = g.place === 1 ? '🥇' : g.place === 2 ? '🥈' : g.place === 3 ? '🥉' : '';
+  const netCol = net > 0 ? 'var(--emerald)' : net < 0 ? 'var(--ruby)' : 'var(--text-muted)';
+  const canEdit = g.playerId === state.currentPlayerId;
+
+  return `
+    <div class="p-3.5 sub-card flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex items-start gap-3 min-w-0">
+        ${!compact && pl ? `<span class="w-10 h-10 rounded-xl flex items-center justify-center text-lg text-white shrink-0" style="background:${esc(pl.color)}">${esc(pl.avatar)}</span>` : ''}
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            ${!compact && pl ? `<button class="font-bold text-sm hover:underline" data-open-profile="${esc(pl.id)}">${esc(pl.name)}</button>` : ''}
+            <span class="font-bold text-sm truncate">${esc(g.event || g.format)}</span>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full" style="background:var(--emerald-soft);color:var(--emerald)">${esc(g.format)}</span>
+            <span class="text-[11px] tabular" style="color:var(--text-muted)">${fmtDate(g.date)}</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 text-xs mt-1 tabular" style="color:var(--text-muted)">
+            <span>${g.place && g.format !== 'Свободная партия' ? `${medal} ${g.place} место из ${g.totalPlayers}` : `Стол: ${g.totalPlayers} чел.`}</span>
+            <span>KO: <b style="color:var(--text)">${g.knockouts || 0}</b></span>
+            <span>Рука: <b style="color:var(--text)">${esc(g.bestHand || '—')}</b></span>
+          </div>
+          ${g.note ? `<div class="text-xs italic mt-1" style="color:var(--text-muted)">«${esc(g.note)}»</div>` : ''}
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between sm:justify-end gap-4 shrink-0">
+        <div class="text-right tabular">
+          <div class="font-bold text-sm" style="color:${netCol}">${fmtSigned(net)} фишек</div>
+          <div class="text-xs font-extrabold" style="color:var(--gold)">+${pts} очк.</div>
+        </div>
+        ${canEdit ? `
+          <div class="flex gap-1.5">
+            <button class="btn-ghost px-2.5 py-1.5 text-xs" data-edit-game="${esc(g.id)}" title="Редактировать">✏️</button>
+            <button class="btn-ghost px-2.5 py-1.5 text-xs" style="color:var(--ruby)" data-del-game="${esc(g.id)}" title="Удалить">🗑</button>
+          </div>
+        ` : ''}
+      </div>
+    </div>
+  `;
+}
+
+function renderHistory() {
+  const pFilter = document.getElementById('histPlayerFilter');
+  const prevP = pFilter.value;
+  pFilter.innerHTML = `<option value="all">Все игроки</option>` +
+    state.players.map(p => `<option value="${esc(p.id)}">${esc(p.avatar)} ${esc(p.name)}</option>`).join('');
+  if (state.players.some(p => p.id === prevP)) pFilter.value = prevP;
+
+  const fmt = document.getElementById('histFormatFilter').value;
+  const q = document.getElementById('histSearchInput').value.trim().toLowerCase();
+
+  let list = [...state.games].sort((a, b) => (b.date + b.createdAt).localeCompare(a.date + a.createdAt));
+  if (pFilter.value !== 'all') list = list.filter(g => g.playerId === pFilter.value);
+  if (fmt !== 'all') list = list.filter(g => g.format === fmt);
+  if (q) list = list.filter(g => (g.event || '').toLowerCase().includes(q) || (g.note || '').toLowerCase().includes(q));
+
+  const feed = document.getElementById('historyFeed');
+  feed.innerHTML = list.length
+    ? list.map(g => renderGameCard(g, false)).join('')
+    : `<div class="text-center py-10 text-sm" style="color:var(--text-muted)">По выбранным фильтрам игр не найдено.</div>`;
+}
+
+function renderSettings() {
+  const wrap = document.getElementById('formulaCards');
+  wrap.innerHTML = Object.values(FORMULAS).map(f => {
+    const active = state.formula === f.id;
+    return `
+      <button type="button" class="text-left p-4 rounded-2xl border transition-all ${active ? '' : 'opacity-80 hover:opacity-100'}"
+        style="background:${active ? 'var(--emerald-soft)' : 'var(--bg-elev)'};border-color:${active ? 'var(--emerald)' : 'var(--border)'}"
+        data-set-formula="${f.id}">
+        <div class="flex items-center justify-between mb-1">
+          <span class="font-bold text-sm">${f.name}</span>
+          ${active ? '<span class="text-xs font-extrabold" style="color:var(--emerald)">Активна ✓</span>' : ''}
+        </div>
+        <p class="text-[11px] leading-relaxed" style="color:var(--text-muted)">${f.desc}</p>
+      </button>
+    `;
+  }).join('');
+
+  const n = Math.max(2, Math.min(12, Number(document.getElementById('calcN').value) || 6));
+  const cGrid = document.getElementById('calcGrid');
+  cGrid.innerHTML = '';
+  for (let p = 1; p <= Math.min(6, n); p++) {
+    const pts = calcGamePoints({ format: 'Турнир', totalPlayers: n, place: p, rebuys: 0, knockouts: 0 }).total;
+    cGrid.innerHTML += `
+      <div class="p-2.5 rounded-xl border" style="background:var(--card-solid);border-color:var(--border)">
+        <div class="text-[11px]" style="color:var(--text-muted)">${p}-е место</div>
+        <div class="font-display text-lg font-extrabold tabular" style="color:var(--gold)">+${pts}</div>
+      </div>
+    `;
   }
 
-  document.getElementById('btnPlay').addEventListener('click', startGame);
-  document.getElementById('btnRetry').addEventListener('click', startGame);
-  document.getElementById('btnSpectate').addEventListener('click', startSpectate);
-  document.getElementById('btnDeathSpectate').addEventListener('click', startSpectate);
-  document.getElementById('btnHudMenu').addEventListener('click', returnToMenu);
-  document.getElementById('btnBannerExit').addEventListener('click', returnToMenu);
-  document.getElementById('btnHudPause').addEventListener('click', () => {
-    if (appState !== 'playing' && appState !== 'spectate') return;
-    paused = !paused;
-    statusBanner.classList.toggle('hidden', !paused && appState !== 'spectate');
-    if (paused) statusText.textContent = 'Пауза (P — продолжить)';
-    else if (appState === 'spectate') statusText.textContent = 'Режим наблюдения (Esc — меню)';
-  });
-  document.getElementById('btnHudSound').addEventListener('click', () => {
-    opts.sound = !opts.sound;
-    localStorage.setItem(STORAGE_OPTS, JSON.stringify(opts));
-    syncSettingsUI();
-  });
+  document.getElementById('settingsStorageDesc').textContent = storage.mode === 'firebase'
+    ? 'Firebase Cloud синхронизация активна'
+    : 'Локальный режим (localStorage)';
+}
 
-  /* Input handling */
-  window.addEventListener('mousemove', e => {
-    pointer.x = e.clientX;
-    pointer.y = e.clientY;
-    pointer.active = true;
-  });
-
-  canvas.addEventListener('touchstart', e => {
-    if (e.touches.length > 0) {
-      pointer.x = e.touches[0].clientX;
-      pointer.y = e.touches[0].clientY;
-    }
-  }, { passive: true });
-  canvas.addEventListener('touchmove', e => {
-    if (e.touches.length > 0) {
-      pointer.x = e.touches[0].clientX;
-      pointer.y = e.touches[0].clientY;
-    }
-  }, { passive: true });
-
-  document.getElementById('btnTouchSplit').addEventListener('touchstart', e => {
-    e.preventDefault();
-    if (appState === 'playing' && playerOwner) splitOwner(playerOwner);
-  });
-  document.getElementById('btnTouchEject').addEventListener('touchstart', e => {
-    e.preventDefault();
-    wHeld = true;
-    ejectTimer = 0;
-  });
-  document.getElementById('btnTouchEject').addEventListener('touchend', () => {
-    wHeld = false;
-  });
-
-  window.addEventListener('keydown', e => {
-    if (document.activeElement === nickInput) {
-      if (e.key === 'Enter') startGame();
-      return;
-    }
-    if (e.code === 'Space') {
-      e.preventDefault();
-      if (appState === 'playing' && playerOwner && !paused) splitOwner(playerOwner);
-    } else if (e.code === 'KeyW') {
-      e.preventDefault();
-      if (appState === 'playing' && playerOwner && !paused && !wHeld) {
-        wHeld = true;
-        ejectTimer = 0;
-      }
-    } else if (e.code === 'KeyP') {
-      if (appState === 'playing' || appState === 'spectate') {
-        document.getElementById('btnHudPause').click();
-      }
-    } else if (e.code === 'Escape') {
-      if (appState !== 'menu') returnToMenu();
-    }
-  });
-  window.addEventListener('keyup', e => {
-    if (e.code === 'KeyW') wHeld = false;
-  });
-
-  /* =========================================================================
-     MAIN LOOP
-     ========================================================================= */
-  initWorld();
-  let lastNow = performance.now();
-  function loop(now) {
-    const dt = Math.min(0.05, (now - lastNow) / 1000);
-    lastNow = now;
-    update(dt);
-    render();
-    requestAnimationFrame(loop);
+function renderAll() {
+  if (!getCurrentPlayer()) {
+    document.getElementById('authScreen').classList.remove('hidden');
+    document.getElementById('appScreen').classList.add('hidden');
+    renderAuthScreen();
+    return;
   }
-  requestAnimationFrame(loop);
+  document.getElementById('authScreen').classList.add('hidden');
+  document.getElementById('appScreen').classList.remove('hidden');
+  renderHeader();
+  if (state.activeTab === 'leaderboard') renderLeaderboard();
+  if (state.activeTab === 'add') renderAddGameForm();
+  if (state.activeTab === 'profile') renderProfile();
+  if (state.activeTab === 'history') renderHistory();
+  if (state.activeTab === 'settings') renderSettings();
+}
+
+/* =====================================================================
+   AUTH & NAVIGATION
+   ===================================================================== */
+function switchTab(tab) {
+  state.activeTab = tab;
+  ['leaderboard', 'add', 'profile', 'history', 'settings'].forEach(t => {
+    document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+  });
+  document.querySelectorAll('#desktopNav .nav-tab').forEach(b => b.classList.toggle('active', b.dataset.nav === tab));
+  document.querySelectorAll('.nav-mobile-btn').forEach(b => {
+    const active = b.dataset.nav === tab;
+    b.style.color = active ? 'var(--emerald)' : 'var(--text-muted)';
+    b.style.background = active ? 'var(--emerald-soft)' : 'transparent';
+  });
+  renderAll();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function loginAs(playerId) {
+  state.currentPlayerId = playerId;
+  state.profileViewId = playerId;
+  localStorage.setItem(LS_CURRENT, playerId);
+  const p = getCurrentPlayer();
+  toast(`С возвращением за стол, ${p?.name || ''}!`, '♠');
+  switchTab('leaderboard');
+}
+
+function logout() {
+  state.currentPlayerId = null;
+  localStorage.removeItem(LS_CURRENT);
+  document.getElementById('authStepNew').classList.add('hidden');
+  document.getElementById('authStepLogin').classList.remove('hidden');
+  document.getElementById('loginInput').value = '';
+  renderAll();
+}
+
+function renderPickers(avatarId, colorId, curAv, curCol, onAv, onCol) {
+  const ap = document.getElementById(avatarId);
+  ap.innerHTML = AVATARS.map(a => `
+    <button type="button" class="h-10 rounded-xl border text-lg flex items-center justify-center transition-transform hover:scale-105 ${curAv === a ? 'ring-2 ring-emerald-500' : ''}"
+      style="background:var(--bg-elev);border-color:${curAv === a ? 'var(--emerald)' : 'var(--border)'}" data-av="${a}">${a}</button>
+  `).join('');
+  ap.querySelectorAll('button').forEach(b => b.onclick = () => onAv(b.dataset.av));
+
+  const cp = document.getElementById(colorId);
+  cp.innerHTML = PROFILE_COLORS.map(c => `
+    <button type="button" class="w-8 h-8 rounded-full transition-transform hover:scale-110 ${curCol === c ? 'ring-2 ring-offset-2 ring-white' : ''}"
+      style="background:${c}" data-col="${c}"></button>
+  `).join('');
+  cp.querySelectorAll('button').forEach(b => b.onclick = () => onCol(b.dataset.col));
+}
+
+let editAv = AVATARS[0], editCol = PROFILE_COLORS[0];
+function openEditOwnProfile() {
+  const me = getCurrentPlayer();
+  if (!me) return;
+  editAv = me.avatar || AVATARS[0];
+  editCol = me.color || PROFILE_COLORS[0];
+  document.getElementById('editMottoInput').value = me.motto || '';
+  const draw = () => renderPickers('editAvatarPicker', 'editColorPicker', editAv, editCol,
+    (v) => { editAv = v; draw(); }, (v) => { editCol = v; draw(); });
+  draw();
+  document.getElementById('editOwnProfilePanel').classList.remove('hidden');
+}
+
+/* =====================================================================
+   EVENT LISTENERS
+   ===================================================================== */
+function toggleTheme() {
+  state.theme = state.theme === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', state.theme);
+  localStorage.setItem(LS_THEME, state.theme);
+  renderAll();
+}
+
+document.documentElement.setAttribute('data-theme', state.theme);
+document.getElementById('themeToggleBtn').addEventListener('click', toggleTheme);
+document.getElementById('settingsThemeBtn').addEventListener('click', toggleTheme);
+document.getElementById('logoutBtn').addEventListener('click', logout);
+document.getElementById('headerProfileBtn').addEventListener('click', () => {
+  state.profileViewId = state.currentPlayerId;
+  switchTab('profile');
+});
+
+document.addEventListener('click', async (e) => {
+  const navBtn = e.target.closest('[data-nav]');
+  if (navBtn) {
+    switchTab(navBtn.dataset.nav);
+    return;
+  }
+  const profBtn = e.target.closest('[data-open-profile]');
+  if (profBtn) {
+    state.profileViewId = profBtn.dataset.openProfile;
+    switchTab('profile');
+    return;
+  }
+  const fBtn = e.target.closest('[data-set-formula]');
+  if (fBtn) {
+    state.formula = fBtn.dataset.setFormula;
+    localStorage.setItem(LS_FORMULA, state.formula);
+    toast(`Формула изменена: ${FORMULAS[state.formula].name}`, '⚙️');
+    renderAll();
+    return;
+  }
+  const editGameBtn = e.target.closest('[data-edit-game]');
+  if (editGameBtn) {
+    const g = state.games.find(x => x.id === editGameBtn.dataset.editGame);
+    if (!g) return;
+    document.getElementById('editingGameId').value = g.id;
+    document.getElementById('addFormTitle').textContent = 'Редактировать игру';
+    document.getElementById('cancelEditBtn').classList.remove('hidden');
+    document.getElementById('saveGameBtn').textContent = 'Сохранить изменения';
+    switchTab('add');
+    document.getElementById('gamePlayerSelect').value = g.playerId;
+    document.getElementById('gameDateInput').value = g.date;
+    document.getElementById('gameEventInput').value = g.event || '';
+    state.selectedFormat = g.format;
+    document.querySelectorAll('#gameFormatBtns .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.format === g.format));
+    document.getElementById('gamePlayersCount').value = g.totalPlayers || 6;
+    state.selectedPlace = g.place;
+    document.getElementById('gameStartStack').value = g.startStack ?? 1000;
+    document.getElementById('gameRebuys').value = g.rebuys ?? 0;
+    document.getElementById('gameEndStack').value = g.endStack ?? 0;
+    document.getElementById('gameKoInput').value = g.knockouts ?? 0;
+    document.getElementById('gameBestHand').value = g.bestHand || 'Две пары';
+    document.getElementById('gameNoteInput').value = g.note || '';
+    renderPlaceButtons();
+    updateGamePreview();
+    return;
+  }
+  const delGameBtn = e.target.closest('[data-del-game]');
+  if (delGameBtn) {
+    const ok = await askConfirm('Удалить запись?', 'Эта партия будет удалена из статистики и рейтинга клуба.');
+    if (!ok) return;
+    await storage.deleteGame(delGameBtn.dataset.delGame);
+    toast('Запись удалена', '🗑');
+    renderAll();
+  }
+});
+
+// Login form
+document.getElementById('loginForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const name = document.getElementById('loginInput').value.trim();
+  if (name.length < 2) { toast('Логин должен быть не короче 2 символов', '⚠️'); return; }
+  const existing = state.players.find(p => p.name.toLowerCase() === name.toLowerCase());
+  if (existing) {
+    loginAs(existing.id);
+    return;
+  }
+  state.pendingLoginName = name;
+  document.getElementById('newPlayerNameLabel').textContent = name;
+  const drawNew = () => renderPickers('newAvatarPicker', 'newColorPicker', state.pendingAvatar, state.pendingColor,
+    (v) => { state.pendingAvatar = v; drawNew(); }, (v) => { state.pendingColor = v; drawNew(); });
+  drawNew();
+  document.getElementById('authStepLogin').classList.add('hidden');
+  document.getElementById('authStepNew').classList.remove('hidden');
+});
+
+document.getElementById('authBackBtn').addEventListener('click', () => {
+  document.getElementById('authStepNew').classList.add('hidden');
+  document.getElementById('authStepLogin').classList.remove('hidden');
+});
+
+document.getElementById('createProfileBtn').addEventListener('click', async () => {
+  const player = {
+    id: genId('p'),
+    name: state.pendingLoginName,
+    avatar: state.pendingAvatar,
+    color: state.pendingColor,
+    motto: document.getElementById('newMottoInput').value.trim(),
+    isDemo: false,
+    createdAt: Date.now()
+  };
+  await storage.savePlayer(player);
+  loginAs(player.id);
+});
+
+// Edit own profile save
+document.getElementById('saveOwnProfileBtn').addEventListener('click', async () => {
+  const me = getCurrentPlayer();
+  if (!me) return;
+  const updated = { ...me, avatar: editAv, color: editCol, motto: document.getElementById('editMottoInput').value.trim() };
+  await storage.savePlayer(updated);
+  document.getElementById('editOwnProfilePanel').classList.add('hidden');
+  toast('Профиль обновлён', '✓');
+  renderAll();
+});
+document.getElementById('cancelOwnProfileBtn').addEventListener('click', () => {
+  document.getElementById('editOwnProfilePanel').classList.add('hidden');
+});
+
+// Demo buttons
+['authLoadDemoBtn', 'lbLoadDemoBtn', 'settingsLoadDemoBtn'].forEach(id => {
+  document.getElementById(id)?.addEventListener('click', loadDemoData);
+});
+['bannerClearDemoBtn', 'settingsClearDemoBtn'].forEach(id => {
+  document.getElementById(id)?.addEventListener('click', clearDemoData);
+});
+
+// Filters & Sorting
+['lbFormatFilter', 'lbPeriodFilter', 'lbSearchInput'].forEach(id => {
+  document.getElementById(id).addEventListener('input', renderLeaderboard);
+});
+document.querySelectorAll('table.club-table th[data-sort]').forEach(th => {
+  th.addEventListener('click', () => {
+    const k = th.dataset.sort;
+    if (state.lbSort.key === k) state.lbSort.dir = state.lbSort.dir === 'asc' ? 'desc' : 'asc';
+    else { state.lbSort.key = k; state.lbSort.dir = k === 'avgPlace' || k === 'rank' || k === 'name' ? 'asc' : 'desc'; }
+    renderLeaderboard();
+  });
+});
+
+document.getElementById('clubChartPointsBtn').addEventListener('click', (e) => {
+  state.clubChartMode = 'points';
+  e.target.classList.add('active');
+  document.getElementById('clubChartActivityBtn').classList.remove('active');
+  drawClubChart();
+});
+document.getElementById('clubChartActivityBtn').addEventListener('click', (e) => {
+  state.clubChartMode = 'activity';
+  e.target.classList.add('active');
+  document.getElementById('clubChartPointsBtn').classList.remove('active');
+  drawClubChart();
+});
+
+// Profile controls
+document.getElementById('profilePlayerSelect').addEventListener('change', (e) => {
+  state.profileViewId = e.target.value;
+  renderProfile();
+});
+document.getElementById('compareSelect').addEventListener('change', () => {
+  const p = state.players.find(x => x.id === state.profileViewId);
+  if (p) renderCompareTable(p, computePlayerStats(p.id));
+});
+document.getElementById('profChartPointsBtn').addEventListener('click', (e) => {
+  state.profChartMode = 'points';
+  e.target.classList.add('active');
+  document.getElementById('profChartChipsBtn').classList.remove('active');
+  drawProfileChart(computePlayerStats(state.profileViewId));
+});
+document.getElementById('profChartChipsBtn').addEventListener('click', (e) => {
+  state.profChartMode = 'chips';
+  e.target.classList.add('active');
+  document.getElementById('profChartPointsBtn').classList.remove('active');
+  drawProfileChart(computePlayerStats(state.profileViewId));
+});
+
+// History filters
+['histPlayerFilter', 'histFormatFilter', 'histSearchInput'].forEach(id => {
+  document.getElementById(id).addEventListener('input', renderHistory);
+});
+
+// Game form controls
+document.querySelectorAll('#gameFormatBtns .seg-btn').forEach(b => {
+  b.addEventListener('click', () => {
+    state.selectedFormat = b.dataset.format;
+    document.querySelectorAll('#gameFormatBtns .seg-btn').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    if (state.selectedFormat === 'Свободная партия') state.selectedPlace = null;
+    else if (state.selectedPlace === null) state.selectedPlace = 1;
+    renderPlaceButtons();
+    updateGamePreview();
+  });
+});
+document.getElementById('clearPlaceBtn').addEventListener('click', () => {
+  state.selectedPlace = null;
+  renderPlaceButtons();
+  updateGamePreview();
+});
+document.getElementById('gamePlayersCount').addEventListener('input', () => {
+  renderPlaceButtons();
+  updateGamePreview();
+});
+['gameStartStack', 'gameRebuys', 'gameEndStack', 'gameKoInput'].forEach(id => {
+  document.getElementById(id).addEventListener('input', updateGamePreview);
+});
+document.getElementById('koMinus').addEventListener('click', () => {
+  const el = document.getElementById('gameKoInput');
+  el.value = Math.max(0, (Number(el.value) || 0) - 1); updateGamePreview();
+});
+document.getElementById('koPlus').addEventListener('click', () => {
+  const el = document.getElementById('gameKoInput');
+  el.value = (Number(el.value) || 0) + 1; updateGamePreview();
+});
+document.getElementById('rebuyMinus').addEventListener('click', () => {
+  const el = document.getElementById('gameRebuys');
+  el.value = Math.max(0, (Number(el.value) || 0) - 1); updateGamePreview();
+});
+document.getElementById('rebuyPlus').addEventListener('click', () => {
+  const el = document.getElementById('gameRebuys');
+  el.value = (Number(el.value) || 0) + 1; updateGamePreview();
+});
+
+function resetGameForm() {
+  document.getElementById('editingGameId').value = '';
+  document.getElementById('addFormTitle').textContent = 'Добавить игру';
+  document.getElementById('cancelEditBtn').classList.add('hidden');
+  document.getElementById('saveGameBtn').textContent = 'Сохранить результат партии ♠';
+  document.getElementById('gameEventInput').value = '';
+  document.getElementById('gameNoteInput').value = '';
+  document.getElementById('gameRebuys').value = 0;
+  document.getElementById('gameKoInput').value = 0;
+}
+document.getElementById('cancelEditBtn').addEventListener('click', () => { resetGameForm(); renderAddGameForm(); });
+
+document.getElementById('gameForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const playerId = document.getElementById('gamePlayerSelect').value;
+  if (!playerId) return;
+
+  const beforeUnlocked = computeAchievements(computePlayerStats(playerId)).filter(a => a.unlocked).length;
+  const editId = document.getElementById('editingGameId').value;
+  const existing = editId ? state.games.find(x => x.id === editId) : null;
+
+  const game = {
+    id: editId || genId('g'),
+    playerId,
+    date: document.getElementById('gameDateInput').value,
+    event: document.getElementById('gameEventInput').value.trim(),
+    format: state.selectedFormat,
+    totalPlayers: Number(document.getElementById('gamePlayersCount').value) || 6,
+    place: state.selectedFormat === 'Свободная партия' ? state.selectedPlace : (state.selectedPlace || 1),
+    startStack: Number(document.getElementById('gameStartStack').value) || 0,
+    rebuys: Number(document.getElementById('gameRebuys').value) || 0,
+    endStack: Number(document.getElementById('gameEndStack').value) || 0,
+    knockouts: Number(document.getElementById('gameKoInput').value) || 0,
+    bestHand: document.getElementById('gameBestHand').value,
+    note: document.getElementById('gameNoteInput').value.trim(),
+    isDemo: existing ? !!existing.isDemo : false,
+    createdAt: existing ? existing.createdAt : Date.now()
+  };
+
+  await storage.saveGame(game);
+  const afterUnlocked = computeAchievements(computePlayerStats(playerId)).filter(a => a.unlocked).length;
+
+  resetGameForm();
+  if (game.place === 1 || afterUnlocked > beforeUnlocked) fireConfetti();
+  toast(editId ? 'Партия обновлена!' : (afterUnlocked > beforeUnlocked ? 'Игра сохранена + новое достижение!' : 'Партия сохранена!'), editId ? '✓' : '🎉');
+  switchTab('leaderboard');
+});
+
+// Calculator
+document.getElementById('calcN').addEventListener('input', renderSettings);
+
+// Export CSV / JSON & Import JSON
+function downloadBlob(content, filename, type) {
+  const blob = new Blob([content], { type });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+document.getElementById('exportCsvBtn').addEventListener('click', () => {
+  const header = ['Дата', 'Игрок', 'Событие', 'Формат', 'Игроков', 'Место', 'Стартовый стек', 'Докупки', 'Итоговый стек', 'Баланс фишек', 'Нокауты', 'Лучшая рука', 'Очки лиги', 'Заметка'];
+  const rows = state.games.map(g => {
+    const name = state.players.find(p => p.id === g.playerId)?.name || g.playerId;
+    return [g.date, name, g.event, g.format, g.totalPlayers, g.place ?? '', g.startStack, g.rebuys, g.endStack, chipNet(g), g.knockouts, g.bestHand, calcGamePoints(g).total, (g.note || '').replace(/"/g, '""')];
+  });
+  const csv = '\uFEFF' + [header, ...rows].map(r => r.map(v => `"${v}"`).join(';')).join('\n');
+  downloadBlob(csv, `club-poker-games-${new Date().toISOString().slice(0,10)}.csv`, 'text/csv;charset=utf-8;');
+  toast('CSV успешно выгружен', '⬇');
+});
+
+document.getElementById('exportJsonBtn').addEventListener('click', () => {
+  const data = JSON.stringify({ players: state.players, games: state.games, formula: state.formula }, null, 2);
+  downloadBlob(data, `club-poker-backup-${new Date().toISOString().slice(0,10)}.json`, 'application/json');
+  toast('JSON-бэкап сохранён', '⬇');
+});
+
+document.getElementById('importJsonInput').addEventListener('change', async (e) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  try {
+    const text = await file.text();
+    const parsed = JSON.parse(text);
+    if (Array.isArray(parsed.players)) {
+      for (const p of parsed.players) if (p.id && p.name) await storage.savePlayer(p);
+    }
+    if (Array.isArray(parsed.games)) {
+      for (const g of parsed.games) if (g.id && g.playerId) await storage.saveGame(g);
+    }
+    if (parsed.formula && FORMULAS[parsed.formula]) {
+      state.formula = parsed.formula;
+      localStorage.setItem(LS_FORMULA, state.formula);
+    }
+    toast('Бэкап успешно импортирован', '✓');
+    renderAll();
+  } catch (err) {
+    toast('Ошибка чтения JSON-файла', '⚠️');
+  }
+  e.target.value = '';
+});
+
+/* =====================================================================
+   INIT
+   ===================================================================== */
+attachChartTooltip('clubChartCanvas');
+attachChartTooltip('profileChartCanvas');
+window.addEventListener('resize', () => {
+  if (state.activeTab === 'leaderboard') drawClubChart();
+  if (state.activeTab === 'profile') drawProfileChart(computePlayerStats(state.profileViewId));
+});
+
+(async () => {
+  const mode = await storage.init(() => renderAll());
+  if (mode === 'local') storage.loadLocal();
+  if (state.currentPlayerId && !state.players.some(p => p.id === state.currentPlayerId)) {
+    state.currentPlayerId = null;
+  }
+  renderAll();
 })();
 </script>
 </body>
